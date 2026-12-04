@@ -4,7 +4,10 @@
 */
 
 (function () {
-    const isEmbed = new URLSearchParams(location.search).has("embed");
+    const params = new URLSearchParams(location.search);
+    const embedParam = params.get("embed");
+    const urlRealm = params.get("realm");
+    const isEmbed = params.has("embed");
 
     const FX = {
         realm: "classical",
@@ -234,7 +237,14 @@
         buildHud(spec);
         FX.onFlip = spec.onFlip || null;
 
-        const initialRealm = isEmbed && spec.embedRealm ? spec.embedRealm : spec.initialRealm || "classical";
+        const initialRealm =
+            embedParam === "classical" || embedParam === "quantum"
+                ? embedParam
+                : isEmbed && spec.embedRealm
+                ? spec.embedRealm
+                : urlRealm === "classical" || urlRealm === "quantum"
+                ? urlRealm
+                : spec.initialRealm || "classical";
         applyRealmDOM(initialRealm);
 
         document.addEventListener("keydown", (e) => {

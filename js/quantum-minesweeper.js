@@ -73,6 +73,21 @@
         if (state.over || state.cFlags.has(idx)) return;
         if (!state.cInitialized) initClassical(idx);
 
+        // Regular Minesweeper chording on already-opened numbered square
+        if (state.cOpen.has(idx) && state.cCounts[idx] > 0) {
+            const nbs = neighbors(idx);
+            const flagged = nbs.filter((n) => state.cFlags.has(n)).length;
+            if (flagged === state.cCounts[idx]) {
+                for (const nb of nbs) {
+                    if (!state.cOpen.has(nb) && !state.cFlags.has(nb)) {
+                        revealClassical(nb);
+                        if (state.over) return;
+                    }
+                }
+            }
+            return;
+        }
+
         if (state.cMines.has(idx)) {
             state.over = true;
             state.won = false;
@@ -324,6 +339,13 @@
 
     function render() {
         const isQ = state.realm === "quantum";
+        const h2 = document.querySelector(".info h2");
+        if (h2) h2.textContent = isQ ? "Quantum Minesweeper" : "Minesweeper";
+        document.title = isQ ? "Quantum Minesweeper — arXiv:1906.05836 §2.2" : "Minesweeper — Standard 9×9";
+        const revealBtn = document.querySelector('#tool-grid button[data-tool="reveal"]');
+        if (revealBtn) revealBtn.textContent = isQ ? "Reveal / Measure" : "Dig Square";
+        const hintBtn = $("hint-ms-btn");
+        if (hintBtn) hintBtn.textContent = isQ ? "EV Probe Hint" : "Safe Hint";
         $("ensemble-wrap").hidden = !isQ;
         $("ensemble-bar").hidden = !isQ;
         document.querySelectorAll(".q-only-tool").forEach((b) => (b.hidden = !isQ));
@@ -339,17 +361,25 @@
         const alive = isQ ? aliveBoards() : [];
         $("ms-badge").textContent = isQ
             ? `QUANTUM |Ψ⟩ · ${alive.length || state.branchCount} BRANCHES`
-            : `CLASSICAL 9×9 · ${MINES} MINES`;
+            : `STANDARD 9×9 · ${MINES} MINES`;
 
         const flagCount = isQ ? state.qFlags.size : state.cFlags.size;
-        $("ms-telemetry").innerHTML = `
-          <strong>Mines:</strong> ${MINES} · <strong>Flags:</strong> ${flagCount}<br />
-          <strong>${isQ ? "Surviving Worlds:" : "Mode:"}</strong> ${isQ ? `${alive.length || state.branchCount} / ${state.branchCount}` : "Deterministic 1 / 1"}
-        `;
+        if (isQ) {
+            $("ms-telemetry").innerHTML = `
+              <strong>Mines:</strong> ${MINES} · <strong>Flags:</strong> ${flagCount}<br />
+              <strong>Surviving Worlds:</strong> ${alive.length || state.branchCount} / ${state.branchCount}
+            `;
+        } else {
+            const safeLeft = Math.max(0, TOTAL - MINES - state.cOpen.size);
+            $("ms-telemetry").innerHTML = `
+              <strong>Mines Left:</strong> ${Math.max(0, MINES - flagCount)} · <strong>Flags:</strong> ${flagCount}<br />
+              <strong>Safe Remaining:</strong> ${safeLeft} / ${TOTAL - MINES}
+            `;
+        }
 
-        let status = isQ ? `Tool: ${state.tool.toUpperCase()}` : "Click cell to reveal · Right-click to flag";
+        let status = isQ ? `Tool: ${state.tool.toUpperCase()}` : "Dig safe cells · Right-click to flag · Click number to chord";
         if (state.over) {
-            status = state.won ? "Field cleared safely — Victory!" : "Wavefunction collapsed onto a MINE!";
+            status = state.won ? "Field cleared safely — Victory!" : (isQ ? "Wavefunction collapsed onto a MINE!" : "BOOM! Stepped on a mine.");
         } else if (isQ && state.tool === "entangle") {
             status = state.entPickA === null ? "Pick Cell A for Bell Parity CNOT" : "Pick Cell B to measure correlation";
         }
@@ -558,9 +588,18 @@
         },
     });
 
+    state.realm = QGameFX.realm;
+
     if (isEmbed) {
-        state.realm = "quantum";
-        initQuantum(40);
+        if (state.realm === "classical") {
+            initClassical(40);
+            revealClassical(40);
+            for (const m of state.cMines) {
+                if (state.cFlags.size < 3) state.cFlags.add(m);
+            }
+        } else {
+            state.realm = "quantum";
+            initQuantum(40);
         [40, 31, 41, 30, 32, 49].forEach((i) => measureClassicalProbe(i));
         // Add an EV dark-detector hit & Bell link for the poster thumbnail
         const mineCell = [0,1,2,3,4,5,6,7,8,9,10,11,12].find((i) => mineProbAt(i) > 0 && mineProbAt(i) < 1) || 12;
@@ -569,6 +608,7 @@
         if (!state.qOpen.has(mineCell)) {
             state.qEVMarks.set(mineCell, { status: "ev-mine", prob: 0.5 });
             state.qFlags.add(mineCell);
+        }
         }
     }
 

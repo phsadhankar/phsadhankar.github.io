@@ -372,6 +372,9 @@
 
     function render() {
         const isQ = state.realm === "quantum";
+        const h2 = document.querySelector(".info h2");
+        if (h2) h2.textContent = isQ ? "Quantum Tic-Tac-Toe" : "Tic-Tac-Toe";
+        document.title = isQ ? "Quantum Tic-Tac-Toe — arXiv:1906.05836 §2.1" : "Tic-Tac-Toe — Standard 3×3";
         $("collapse-rule-wrap").hidden = !isQ;
 
         $("mode-blurb").innerHTML = isQ
@@ -382,7 +385,7 @@
             ? "|ψ_k⟩ = (|s_a⟩ + |s_b⟩)/√2  ·  Cycle Closure ⇒ Collapse Cascade"
             : "Classical: s_i ∈ {∅, X, O}  ·  Deterministic single-square placement";
 
-        $("board-badge").textContent = isQ ? "QUANTUM |ψ⟩ · ENTANGLED" : "CLASSICAL 3×3";
+        $("board-badge").textContent = isQ ? "QUANTUM |ψ⟩ · ENTANGLED" : "STANDARD 3×3";
 
         let prompt = "";
         if (state.over) {
@@ -413,7 +416,7 @@
         const spookyCount = state.moves.filter((m) => m.resolved === null).length;
         $("score-box").innerHTML = `
           <strong>Score:</strong> X ${state.scores.X.toFixed(1)} · O ${state.scores.O.toFixed(1)}<br />
-          <strong>${isQ ? "Entangled pairs:" : "Marks placed:"}</strong> ${isQ ? spookyCount : state.cBoard.filter(Boolean).length}
+          <strong>${isQ ? "Entangled pairs:" : "Round:"}</strong> ${isQ ? spookyCount : state.turn + " · Marks " + state.cBoard.filter(Boolean).length}
         `;
 
         // Collapse banner for Goff manual selection
@@ -579,9 +582,15 @@
         },
     });
 
+    state.realm = QGameFX.realm;
+
     if (isEmbed) {
-        // Seed crisp mid-game entangled position in Quantum mode for posters & hover previews
-        state.realm = "quantum";
+        if (state.realm === "classical") {
+            state.cBoard = ["X", null, "O", null, "X", null, "O", null, null];
+            state.turn = 5;
+            state.player = "X";
+        } else {
+            state.realm = "quantum";
         state.turn = 6;
         state.player = "O";
         state.moves = [
@@ -591,6 +600,7 @@
             { moveNum: 4, player: "O", sq: [6, 8], resolved: null },
             { moveNum: 5, player: "X", sq: [1, 7], resolved: null },
         ];
+        }
     }
 
     render();

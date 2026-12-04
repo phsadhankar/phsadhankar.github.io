@@ -47,7 +47,7 @@
         selS2: null,
         selT1: null,
         lastAlg: "—",
-        lastMeas: "Deterministic basis",
+        lastMeas: "FIDE Rules · Standard 8×8",
         demoStep: 0,
     };
 
@@ -108,7 +108,7 @@
             state.cMoved.clear();
             state.cEpSq = -1;
             state.lastAlg = "—";
-            state.lastMeas = "Standard Classical 8×8";
+            state.lastMeas = "FIDE Rules · Standard 8×8";
         } else {
             state.op = "std";
             if (state.qPreset === "bell" || state.qPreset === "interf") {
@@ -306,7 +306,7 @@
             state.lastMeas = inCheck ? `Checkmate! ${state.winner} wins` : "Stalemate";
             QGameFX.sfx("win");
         } else {
-            state.lastMeas = inCheck ? "CHECK!" : "Deterministic basis";
+            state.lastMeas = inCheck ? "CHECK!" : "FIDE Standard";
         }
         render();
 
@@ -869,8 +869,21 @@
 
     /* ---------- Render ---------- */
 
+    function classicalMaterialDiff() {
+        let diff = 0;
+        for (const ch of state.cBoard) {
+            if (ch === "." || ch.toUpperCase() === "K") continue;
+            diff += isWhitePc(ch) ? PIECE_VAL[ch] : -PIECE_VAL[ch];
+        }
+        const r = Math.round(diff * 10) / 10;
+        return r === 0 ? "Even" : r > 0 ? `White +${r}` : `Black +${Math.abs(r)}`;
+    }
+
     function render() {
         const isQ = state.realm === "quantum";
+        const h2 = document.querySelector(".info h2");
+        if (h2) h2.textContent = isQ ? "Quantum Chess" : "Chess · 8×8 FIDE";
+        document.title = isQ ? "Quantum Chess — arXiv:1906.05836 (Cantwell 2019)" : "Chess — Standard 8×8 FIDE";
         $("qc-mode-wrap").hidden = !isQ;
         $("qc-preset-wrap").hidden = !isQ;
         const isDemo = isQ && (state.qPreset === "bell" || state.qPreset === "interf");
@@ -887,7 +900,7 @@
 
         $("qc-badge").textContent = isQ
             ? state.qPreset === "akl" ? "SELIM AKL QUANTUM CHESS (§2.4)" : "CANTWELL QUANTUM CHESS |ψ_B⟩"
-            : "CLASSICAL CHESS 8×8";
+            : "STANDARD CHESS · FIDE 8×8";
 
         $("qc-status").textContent = state.over ? `${state.winner} Wins!` : `${state.turn === "w" ? "White" : "Black"} to move`;
         $("qc-meta").textContent = state.over ? `${state.winner} Victory` : isQ ? `Op: ${state.op.toUpperCase()}` : `${state.turn === "w" ? "White" : "Black"}'s turn`;
@@ -904,9 +917,11 @@
               <strong>Hilbert |𝒮|:</strong> ${state.qBranches.size} · Turn: ${state.turn === "w" ? "White" : "Black"}
             `;
         } else {
+            const kSqCheck = state.cBoard.indexOf(state.turn === "w" ? "K" : "k");
+            const chk = kSqCheck >= 0 && isSquareAttacked(state.cBoard, kSqCheck, state.turn === "w" ? "b" : "w");
             $("qc-telemetry").innerHTML = `
-              <strong>K_W:</strong> ${state.cBoard.includes("K") ? "100%" : "0%"} · <strong>K_B:</strong> ${state.cBoard.includes("k") ? "100%" : "0%"}<br />
-              <strong>State Space:</strong> 1 basis board · Turn: ${state.turn === "w" ? "White" : "Black"}
+              <strong>Material:</strong> ${classicalMaterialDiff()} · <strong>Turn:</strong> ${state.turn === "w" ? "White" : "Black"}<br />
+              <strong>Board State:</strong> ${state.over ? state.lastMeas : chk ? "CHECK!" : "Normal FIDE Play"}
             `;
         }
 
@@ -939,6 +954,7 @@
             if (state.selS2 === sq) btn.classList.add("sel-s2");
             if (state.selT1 === sq) btn.classList.add("sel-t1");
             if (legal.has(sq)) btn.classList.add("legal");
+            if (!isQ && state.cBoard[sq] === (state.turn === "w" ? "K" : "k") && isSquareAttacked(state.cBoard, sq, state.turn === "w" ? "b" : "w")) btn.classList.add("in-check");
 
             if (r === 7 || c === 0) {
                 const coord = document.createElement("span");
@@ -1064,14 +1080,27 @@
         },
     });
 
+    state.realm = QGameFX.realm;
+
     if (isEmbed) {
-        state.realm = "quantum";
+        state.opp = "2p";
+        if (state.realm === "classical") {
+            // Seed crisp classical Italian Game opening: 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5
+            executeClassicalMove(rcSq(6, 4), rcSq(4, 4));
+            executeClassicalMove(rcSq(1, 4), rcSq(3, 4));
+            executeClassicalMove(rcSq(7, 6), rcSq(5, 5));
+            executeClassicalMove(rcSq(0, 1), rcSq(2, 2));
+            executeClassicalMove(rcSq(7, 5), rcSq(4, 2));
+            executeClassicalMove(rcSq(0, 5), rcSq(3, 2));
+        } else {
+            state.realm = "quantum";
         state.opp = "2p";
         // Seed crisp live superposition showcasing split Knights, Rook & King!
         state.qBranches = new Map([[START_FEN_BOARD, { re: 1, im: 0 }]]);
         executeQuantumSplit(rcSq(7, 6), rcSq(5, 5), rcSq(5, 7)); // Ng1 ^ f3 h3
         executeQuantumStandardMove(rcSq(1, 4), rcSq(3, 4));     // e7 -> e5
         executeQuantumSplit(rcSq(7, 1), rcSq(5, 0), rcSq(5, 2)); // Nb1 ^ a3 c3
+        }
     }
 
     render();

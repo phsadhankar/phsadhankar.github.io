@@ -91,7 +91,8 @@
         iframe.title = "";
         iframe.tabIndex = -1;
         iframe.setAttribute("aria-hidden", "true");
-        iframe.src = `pages/${plate.dataset.slug}.html?embed`;
+        const er = plate.dataset.embedRealm;
+        iframe.src = `pages/${plate.dataset.slug}.html?embed${er ? "=" + er : ""}`;
         fit(frame, iframe);
         iframe.addEventListener("load", () => {
             iframe.classList.add("on");
@@ -129,6 +130,10 @@
     let activeSheetId = "";
     let arcadeFlipBusy = false;
 
+    function arcadeRealm() {
+        return $("#games-view")?.dataset.realm === "quantum" ? "quantum" : "classical";
+    }
+
     function syncArcadeRealmUI() {
         const view = $("#games-view");
         if (!view) return;
@@ -138,8 +143,8 @@
         const kicker = $("#games-kicker");
         if (kicker) {
             kicker.textContent = q
-                ? "Quantum Regime Engaged · Superposition · Entanglement · Non-Commuting Play"
-                : "Quantum Game Theory · Based on arXiv:1906.05836 (Cantwell, 2019)";
+                ? "Quantum Regime Engaged · Based on arXiv:1906.05836 (Cantwell, 2019)"
+                : "Standard Classical Games · Flip to Quantum for arXiv:1906.05836 Equivalents";
         }
     }
 
@@ -159,6 +164,7 @@
                 view.dataset.realm = next;
                 document.body.dataset.arcadeRealm = next;
                 syncArcadeRealmUI();
+                renderGames(true);
             }, 340);
 
             setTimeout(() => {
@@ -174,57 +180,73 @@
         ).join("");
     }
 
-    function renderGames() {
-        if (activeSheetId === "games" && document.body.dataset.view === "games") return;
+    function renderGames(force = false) {
+        if (!force && activeSheetId === "games" && document.body.dataset.view === "games") return;
         stopLive();
         activeSheetId = "games";
         document.body.dataset.view = "games";
-        document.body.dataset.arcadeRealm = $("#games-view")?.dataset.realm || "classical";
+        const realm = arcadeRealm();
+        const isQ = realm === "quantum";
+        document.body.dataset.arcadeRealm = realm;
         setNav("#games");
         syncArcadeRealmUI();
 
         const games = window.GAMES || [];
         $("#sheet-name").textContent = "Games";
-        $("#games-rail").innerHTML = `
+        $("#games-rail").innerHTML = isQ
+            ? `
           <span class="sec-no">Arcade</span>
           <h2>Quantum Games</h2>
-          <p>Playable classical-vs-quantum duologies inspired by Christopher Cantwell's <em>Quantum Chess</em> framework (<a href="https://arxiv.org/abs/1906.05836" target="_blank" rel="noopener">arXiv:1906.05836</a>).</p>
+          <p>Quantum counterparts derived from Christopher Cantwell's <em>Quantum Chess</em> survey (<a href="https://arxiv.org/abs/1906.05836" target="_blank" rel="noopener">arXiv:1906.05836</a>).</p>
           <code class="eq">U_split = (I ⊗ iSwap) · (√iSwap ⊗ I)  ·  P(i) = |⟨i|ψ⟩|²</code>
-          <p class="how">Every title pairs its <strong>Standard</strong> game, <strong>Rules</strong> ledger, and <strong>Quantum Equivalent</strong> behind an UNO-Flip style regime toggle (<kbd>F</kbd> flips inside any game).</p>
+          <p class="how">Showing <strong>Quantum Regime</strong> boards. Press <strong>Flip Arcade to Standard</strong> or <kbd>F</kbd> inside any game to return to the regular rules.</p>
           <p class="more"><a href="https://arxiv.org/abs/1906.05836" target="_blank" rel="noopener">Read arXiv:1906.05836 ↗</a></p>
+        `
+            : `
+          <span class="sec-no">Arcade</span>
+          <h2>Classic Games</h2>
+          <p>Five regular board and logic games — standard Tic-Tac-Toe, Minesweeper, Fox &amp; Hounds, 9×9 Go, and FIDE Chess — each paired with a side-by-side <strong>Rules</strong> ledger.</p>
+          <code class="eq">Deterministic Play  ·  Flip ⇄ for arXiv:1906.05836 Quantum Mode</code>
+          <p class="how">Showing <strong>Regular Classical</strong> versions. Hit <strong>Flip Arcade to Quantum</strong> above (or press <kbd>F</kbd> inside any game) to trigger the UNO-Flip regime shift!</p>
+          <p class="more"><a href="https://arxiv.org/abs/1906.05836" target="_blank" rel="noopener">Paper arXiv:1906.05836 ↗</a></p>
         `;
 
         const platesHtml = games.length
             ? `
             <div class="branch">
               <div class="branch-head">
-                <span class="b-no">Q</span>
-                <h3>arXiv:1906.05836 Compendium (${games.length} ${games.length === 1 ? "Game" : "Games"})</h3>
-                <span class="b-count">Standard ⇄ Quantum</span>
+                <span class="b-no">${isQ ? "Q" : "C"}</span>
+                <h3>${isQ ? `arXiv:1906.05836 Quantum Compendium (${games.length} Games)` : `Classical Strategy Compendium (${games.length} Games)`}</h3>
+                <span class="b-count">${isQ ? "Quantum Regime" : "Standard Rules"} ⇄</span>
               </div>
               <div class="plates">
                 ${games
                     .map((g, i) => {
                         const n = String(i + 1).padStart(2, "0");
                         const style = `--span:${g.span || 6};--ar:${g.ar || "16 / 10"};--dy:${g.dy || 0}px` + (g.start ? `;--start:${g.start}` : "");
+                        const poster = isQ ? g.slug : g.classicalPoster || g.slug;
+                        const title = isQ ? g.title : g.classicalTitle || g.title;
+                        const badgeRef = isQ ? g.ref : g.classicalRef || "Standard";
+                        const eq = isQ ? g.eq : g.classicalEq || g.eq;
+                        const note = isQ ? g.note : g.classicalNote || g.note;
                         return `
-                      <a class="plate game-plate" href="#/${g.slug}" data-slug="${g.slug}" style="${style}">
+                      <a class="plate game-plate" href="#/${g.slug}" data-slug="${g.slug}" data-embed-realm="${realm}" style="${style}">
                         <div class="mat">
                           <div class="frame">
-                            <img src="assets/posters/${g.slug}.jpg" alt="" />
-                            <span class="tag">Game ${n} · ${esc(g.ref)}</span>
+                            <img src="assets/posters/${poster}.jpg" alt="" />
+                            <span class="tag">Game ${n} · ${esc(badgeRef)}</span>
                             <span class="state"><span class="idle">Hover to run</span><span class="run">Live</span></span>
                           </div>
                         </div>
                         <div class="cap">
-                          <h4>${esc(g.title)}</h4>
+                          <h4>${esc(title)}</h4>
                           <div class="game-pair-tags">
-                            <span class="pair-std">Standard: ${esc(g.classicalName)}</span>
+                            <span class="pair-std${!isQ ? " active-pair" : ""}">Standard: ${esc(g.classicalName)}</span>
                             <span class="pair-vs">⇄</span>
-                            <span class="pair-q">Quantum: ${esc(g.quantumName)}</span>
+                            <span class="pair-q${isQ ? " active-pair" : ""}">Quantum: ${esc(g.quantumName)}</span>
                           </div>
-                          <code class="eq">${esc(g.eq)}</code>
-                          <p>${esc(g.note)}</p>
+                          <code class="eq">${esc(eq)}</code>
+                          <p>${esc(note)}</p>
                         </div>
                       </a>`;
                     })
@@ -261,8 +283,8 @@
         const gBody = $("#games-body");
         gBody.innerHTML = platesHtml + repoHtml;
         wirePlates(gBody);
-        document.title = "Games — Pruthviraj Sadhankar";
-        window.scrollTo({ top: 0, behavior: "instant" });
+        document.title = (isQ ? "Quantum Games" : "Classic Games") + " — Pruthviraj Sadhankar";
+        if (!force) window.scrollTo({ top: 0, behavior: "instant" });
     }
 
     function renderSoftware() {
@@ -430,12 +452,16 @@
     function showSim(i) {
         const s = ALL[(i + ALL.length) % ALL.length];
         current = ALL.indexOf(s);
+        const isQ = s.isGame && arcadeRealm() === "quantum";
+        const displayTitle = s.isGame && !isQ ? s.classicalTitle || s.title : s.title;
+        const displayEq = s.isGame && !isQ ? s.classicalEq || s.eq : s.eq;
+        const url = s.isGame ? `pages/${s.slug}.html?realm=${isQ ? "quantum" : "classical"}` : `pages/${s.slug}.html`;
         $("#v-fig").textContent = (s.isGame ? "Game " : "Fig. ") + String(s.fig).padStart(2, "0");
-        $("#v-title").textContent = s.title;
-        $("#v-eq").textContent = s.eq;
-        $("#v-open").href = `pages/${s.slug}.html`;
-        document.title = s.title + " — Pruthviraj Sadhankar";
-        vframe.src = `pages/${s.slug}.html`;
+        $("#v-title").textContent = displayTitle;
+        $("#v-eq").textContent = displayEq;
+        $("#v-open").href = url;
+        document.title = displayTitle + " — Pruthviraj Sadhankar";
+        vframe.src = url;
     }
 
     function openViewer(slug) {

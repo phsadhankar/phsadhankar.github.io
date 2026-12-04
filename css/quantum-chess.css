@@ -264,3 +264,8 @@ html[data-realm="quantum"] .qc-log-bar {
     padding: 10px;
   }
 }
+
+.qc-sq.in-check {
+  background: radial-gradient(circle, rgba(214, 58, 34, 0.55) 20%, rgba(214, 58, 34, 0.22) 72%, transparent 100%) !important;
+  box-shadow: inset 0 0 0 3px var(--red) !important;
+}

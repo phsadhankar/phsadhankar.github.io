@@ -1518,3 +1518,12 @@ body[data-arcade-realm="quantum"] .frame {
   font-size: 15px;
   color: var(--ink-soft);
 }
+
+.pair-std.active-pair {
+  background: var(--ink);
+  color: var(--paper-hi);
+}
+
+.pair-q.active-pair {
+  box-shadow: 0 0 12px rgba(42, 232, 255, 0.35);
+}

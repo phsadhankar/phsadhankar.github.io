@@ -31,7 +31,7 @@
         wave: new Map(),
         selectedSrc: null, // for Hound index OR Cat square key
         splitTarget1: null,
-        lastMessage: "",
+        lastMessage: "Fox starts at c1 — reach Row 1 to escape",
     };
 
     function ampSq(z) {
@@ -112,7 +112,7 @@
         state.winner = null;
         state.selectedSrc = null;
         state.splitTarget1 = null;
-        state.lastMessage = state.realm === "quantum" ? "Cat wavepacket prepared at c3|1⟩" : "Cat starts at c1 — reach top edge to escape";
+        state.lastMessage = state.realm === "quantum" ? "Cat wavepacket prepared at c3|1⟩" : "Fox starts at c1 — slip past the Hounds to Row 1";
         render();
         maybeAIMove();
     }
@@ -449,6 +449,13 @@
     function render() {
         const isQ = state.realm === "quantum";
         $("ch-move-mode-wrap").hidden = !isQ;
+        const h2 = document.querySelector(".info h2");
+        if (h2) h2.textContent = isQ ? "Schrödinger Cat & Hounds" : "Fox & Hounds";
+        document.title = isQ ? "Schrödinger Cat & Hounds — arXiv:1906.05836 §2" : "Fox & Hounds — Standard 8×8";
+        const optCat = document.querySelector('#ch-role-sel option[value="cat"]');
+        if (optCat) optCat.textContent = isQ ? "Schrödinger Cat (vs Hound AI)" : "Fox (vs Hound AI)";
+        const resetBtn = $("ch-undo-btn");
+        if (resetBtn) resetBtn.textContent = isQ ? "Reset Wave" : "Reset Pieces";
 
         $("ch-blurb").innerHTML = isQ
             ? "Schrödinger Cat &amp; Hounds (Gordon &amp; Gordon 2012): split the Cat into superpositions <strong>|+i⟩</strong>, interfere amplitudes, and survive Hound box measurements."
@@ -458,7 +465,7 @@
             ? "|ψ⟩ = ∑ α_{r,c} |r,c⟩  ·  Split: U = (|t₁⟩ + i|t₂⟩)/√2  ·  Box P = |α|²"
             : "Classical: Fox at (r,c), Hounds descend dr = +1";
 
-        $("ch-badge").textContent = isQ ? "QUANTUM |ψ_cat⟩ vs HOUNDS" : "CLASSICAL FOX & HOUNDS";
+        $("ch-badge").textContent = isQ ? "QUANTUM |ψ_cat⟩ vs HOUNDS" : "STANDARD FOX & HOUNDS";
 
         const pExit = isQ ? rowZeroProb() : state.cat.r === 0 ? 1 : 0;
         const obsBtn = $("ch-obs-btn");
@@ -468,11 +475,13 @@
         $("ch-step-btn").classList.toggle("active", state.moveOp === "shift");
         $("ch-split-btn").classList.toggle("active", state.moveOp === "split");
 
+        const preyLabel = isQ ? "Cat" : "Fox";
+        const winLabel = state.winner === "Cat" && !isQ ? "Fox" : state.winner;
         const statusTxt = state.over
-            ? `${state.winner} WIN! — ${state.lastMessage}`
-            : `${state.turn === "cat" ? "Cat's turn" : "Hounds' turn"} · ${state.lastMessage}`;
+            ? `${winLabel} WIN! — ${state.lastMessage}`
+            : state.lastMessage ? `${state.turn === "cat" ? preyLabel + "'s turn" : "Hounds' turn"} · ${state.lastMessage}` : `${state.turn === "cat" ? preyLabel + "'s turn" : "Hounds' turn"}`;
         $("ch-status").textContent = statusTxt;
-        $("ch-meta").textContent = state.over ? `${state.winner} Victory` : state.turn === "cat" ? "Cat to move" : "Hounds to move";
+        $("ch-meta").textContent = state.over ? `${winLabel} Victory` : state.turn === "cat" ? `${preyLabel} to move` : "Hounds to move";
 
         if (isQ) {
             const branches = state.wave.size;
@@ -481,9 +490,10 @@
               <strong>Operator:</strong> ${state.moveOp === "split" ? "Split |+i⟩ (2 targets)" : "Unitary Shift (1 target)"}
             `;
         } else {
+            const minH = Math.min(...state.hounds.map((h) => h.r));
             $("ch-telemetry").innerHTML = `
-              <strong>Cat Row:</strong> ${state.cat.r + 1} · <strong>Mode:</strong> Classical 100%<br />
-              <strong>Goal:</strong> ${state.turn === "cat" ? "Reach top row" : "Trap the Fox"}
+              <strong>Fox Row:</strong> ${state.cat.r + 1} · <strong>Hound Line:</strong> Row ${minH + 1}<br />
+              <strong>Goal:</strong> ${state.turn === "cat" ? "Reach Row 1 to escape" : "Block all 4 diagonals"}
             `;
         }
 
@@ -535,7 +545,7 @@
                 } else if (!isQ && state.cat.r === r && state.cat.c === c) {
                     const ct = document.createElement("span");
                     ct.className = "piece-cat";
-                    ct.textContent = "C";
+                    ct.textContent = "F";
                     sq.appendChild(ct);
                 } else if (isQ && state.wave.has(k)) {
                     const z = state.wave.get(k);
@@ -623,8 +633,20 @@
         },
     });
 
+    state.realm = QGameFX.realm;
+
     if (isEmbed) {
-        state.realm = "quantum";
+        if (state.realm === "classical") {
+            state.hounds = [
+                { r: 2, c: 1 },
+                { r: 1, c: 4 },
+                { r: 2, c: 5 },
+                { r: 1, c: 6 },
+            ];
+            state.cat = { r: 3, c: 4 };
+            state.lastMessage = "Fox breaks through toward Row 1";
+        } else {
+            state.realm = "quantum";
         state.hounds = [
             { r: 1, c: 2 },
             { r: 2, c: 5 },
@@ -638,6 +660,7 @@
             [key(2, 3), { re: 0, im: -0.5 }],
         ]);
         state.lastMessage = "Wavepacket coherent across 4 diagonals";
+        }
     }
 
     render();

@@ -400,6 +400,9 @@
     function render() {
         const isQ = state.realm === "quantum";
         $("go-variant-wrap").hidden = !isQ;
+        const h2 = document.querySelector(".info h2");
+        if (h2) h2.textContent = isQ ? "Quantum Go" : "Go · 9×9 Weiqi";
+        document.title = isQ ? "Quantum Go — arXiv:1906.05836 §2 / arXiv:1603.04751" : "Go (9×9 Weiqi) — Standard Board";
 
         $("go-blurb").innerHTML = isQ
             ? "Ranchin Quantum Go (2016): place pairs of <strong>entangled stones</strong> per turn; contact triggers the 3-step collapse before Go captures apply."
@@ -409,7 +412,7 @@
             ? "Move: |Black⟩ → |x₁⟩+|x₂⟩  ·  Contact ⇒ 3-Step Collapse Cascade"
             : "Classical: 1 stone / turn · Capture when liberties = 0";
 
-        $("go-badge").textContent = isQ ? "QUANTUM 9×9 · ENTANGLED PAIRS" : "CLASSICAL 9×9 GOBAN";
+        $("go-badge").textContent = isQ ? "QUANTUM 9×9 · ENTANGLED PAIRS" : "STANDARD 9×9 GOBAN";
         $("go-status").textContent = state.msg;
         $("go-meta").textContent = state.over ? "Finished" : `${state.turn === "B" ? "Black" : "White"}'s turn`;
 
@@ -596,8 +599,18 @@
         },
     });
 
+    state.realm = QGameFX.realm;
+
     if (isEmbed) {
-        state.realm = "quantum";
+        if (state.realm === "classical") {
+            [[2,2,"B"],[2,6,"W"],[4,4,"B"],[3,4,"W"],[4,5,"W"],[5,4,"B"],[5,5,"B"],[6,6,"W"],[3,2,"B"],[6,2,"W"],[4,3,"W"]].forEach(([r, c, col]) => {
+                state.board[idx(r, c)] = col;
+            });
+            state.lastMove = idx(4, 3);
+            state.captures = { B: 1, W: 0 };
+            state.msg = "Mid-game 9×9 contact fight";
+        } else {
+            state.realm = "quantum";
         state.board[idx(4, 4)] = "B";
         state.board[idx(4, 5)] = "W";
         state.board[idx(3, 4)] = "W";
@@ -607,6 +620,7 @@
             { id: 3, player: "B", a: idx(1, 4), b: idx(7, 4) },
         ];
         state.nextPairId = 4;
+        }
     }
 
     render();
