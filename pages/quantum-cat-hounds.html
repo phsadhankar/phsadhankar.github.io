@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Schrödinger Cat &amp; Hounds — arXiv:1906.05836 §2</title>
+    <script src="../js/panels.js"></script>
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/quantum-game.css" />
+    <link rel="stylesheet" href="../css/quantum-cat-hounds.css" />
+  </head>
+  <body>
+    <div class="info">
+      <h2>Schrödinger Cat &amp; Hounds</h2>
+      <p id="ch-blurb">
+        Classical Fox &amp; Hounds on an 8×8 grid. Flip to <strong>Quantum Regime</strong>
+        to split the Cat into a complex wavefunction with phase interference and
+        probabilistic Hound box measurements (Gordon &amp; Gordon 2012).
+      </p>
+      <div class="equation" id="ch-eq">
+        Classical: Fox at (r,c), Hounds descend dr = +1
+      </div>
+      <div class="status" id="ch-status">Cat's turn · Pick a highlighted diagonal square</div>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label for="ch-role-sel">You Control</label>
+        <select id="ch-role-sel">
+          <option value="cat">Schrödinger Cat (vs Hound AI)</option>
+          <option value="hounds">4 Hounds (vs Cat AI)</option>
+          <option value="2p">2 Players (Local)</option>
+        </select>
+      </div>
+
+      <div class="control-group" id="ch-move-mode-wrap" hidden>
+        <label>Quantum Cat Operator</label>
+        <div class="btn-row">
+          <button type="button" id="ch-step-btn" class="active">Unit Shift</button>
+          <button type="button" id="ch-split-btn">Split |+i⟩</button>
+          <button type="button" id="ch-obs-btn" hidden>Measure Box!</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="ch-new-btn">New Chase</button>
+        <button type="button" id="ch-undo-btn">Reset Wave</button>
+      </div>
+
+      <div class="status" id="ch-telemetry">
+        <strong>Cat Row:</strong> 7 · <strong>P(alive):</strong> 100%<br />
+        <strong>Branches:</strong> 1 · <strong>Escape P(r=0):</strong> 0%
+      </div>
+    </div>
+
+    <main class="game-shell">
+      <div class="q-flip-stage" id="ch-stage">
+        <div class="ch-card">
+          <div class="ch-head">
+            <span class="ch-badge" id="ch-badge">CLASSICAL FOX &amp; HOUNDS</span>
+            <span class="ch-meta" id="ch-meta">Reach Row 1 to escape · Hounds trap</span>
+          </div>
+          <div class="ch-board-wrap">
+            <svg class="ch-links" id="ch-links" viewBox="0 0 400 400" aria-hidden="true"></svg>
+            <div class="ch-grid" id="ch-grid" role="grid" aria-label="Checkerboard"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="../js/qgame-fx.js"></script>
+    <script src="../js/quantum-cat-hounds.js"></script>
+  </body>
+</html>

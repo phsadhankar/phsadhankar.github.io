@@ -584,5 +584,16 @@ window.TOOLBOX = [
         span: 6,
         ar: "16 / 10",
         dy: 56,
+    },,
+    {
+        slug: "quantum-cat-hounds",
+        title: "Schrödinger Cat & Hounds",
+        classicalName: "Fox & Hounds",
+        quantumName: "Wavepacket |ψ_cat⟩ Pursuit",
+        ref: "§2 · Gordon [15]",
+        eq: "|ψ⟩ = ∑ α_{r,c} |r,c⟩  ·  Split |+i⟩ & Box Observation P = |α|²",
+        note: "Classical corner-the-fox pursuit vs Schrödinger's Cat splitting across diagonals with complex interference and probabilistic Hound box measurements.",
+        span: 6,
+        ar: "16 / 10",
     },
 ];
