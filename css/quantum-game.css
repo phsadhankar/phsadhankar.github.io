@@ -1,0 +1,597 @@
+/*
+  Shared Dual-Realm styles for the arXiv:1906.05836 Quantum Games.
+  Classical Regime  -> Sage drafting paper, ink, vermilion, cobalt.
+  Quantum Regime    -> Obsidian Hilbert grid, cyan, violet, coral-magenta, emerald.
+  Flipping triggers a 3D UNO-Flip perspective turn, shockwave ring, and full atmosphere inversion.
+*/
+
+:root {
+  --q-cyan: #2ae8ff;
+  --q-violet: #a774ff;
+  --q-magenta: #ff476f;
+  --q-emerald: #3ef2a7;
+  --q-gold: #ffd166;
+  --q-bg: #070b18;
+  --q-bg-panel: rgba(11, 18, 36, 0.94);
+  --q-ink: #eaf2ff;
+  --q-ink-soft: #96a9c9;
+  --q-rule: rgba(66, 200, 255, 0.22);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  transition: background-color 0.45s ease, color 0.35s ease;
+}
+
+html[data-realm="quantum"],
+html[data-realm="quantum"] body {
+  --paper: #070b18;
+  --paper-hi: #0d162c;
+  --stage: #070b18;
+  --ink: #eaf2ff;
+  --ink-soft: #93a7c8;
+  --red: #ff476f;
+  --blue: #2ae8ff;
+  --ochre: #ffd166;
+  --rule: rgba(58, 198, 255, 0.2);
+  --grid-minor: rgba(42, 232, 255, 0.065);
+  --grid-major: rgba(167, 116, 255, 0.14);
+  background-color: var(--q-bg);
+  background-image:
+    radial-gradient(circle at 22% 18%, rgba(42, 232, 255, 0.12), transparent 44%),
+    radial-gradient(circle at 80% 78%, rgba(167, 116, 255, 0.14), transparent 46%),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 16px 16px, 16px 16px, 64px 64px, 64px 64px;
+  color: var(--q-ink);
+}
+
+/* Top ambient quantum interference lattice canvas behind game stages */
+#q-ambient {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Override panels in Quantum Regime into obsidian Hilbert glass cards */
+html[data-realm="quantum"] .info,
+html[data-realm="quantum"] .controls,
+html[data-realm="quantum"] .stats,
+html[data-realm="quantum"] .stats-box,
+html[data-realm="quantum"] .coords,
+html[data-realm="quantum"] .ui-panel,
+html[data-realm="quantum"] .overlay {
+  background-color: var(--q-bg-panel);
+  background-image:
+    linear-gradient(rgba(42, 232, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(42, 232, 255, 0.05) 1px, transparent 1px);
+  border-color: rgba(42, 232, 255, 0.45);
+  color: var(--q-ink);
+  box-shadow: 0 0 28px rgba(42, 232, 255, 0.12), 4px 4px 0 rgba(0, 0, 0, 0.55);
+}
+
+html[data-realm="quantum"] .panel::before {
+  background: linear-gradient(90deg, var(--q-cyan), var(--q-magenta));
+}
+
+html[data-realm="quantum"] .panel-fold {
+  color: var(--q-cyan);
+  border-color: rgba(42, 232, 255, 0.55);
+}
+
+html[data-realm="quantum"] .panel-fold:hover {
+  background: var(--q-cyan);
+  color: #040814;
+}
+
+html[data-realm="quantum"] .equation,
+html[data-realm="quantum"] .eq-box {
+  background: rgba(42, 232, 255, 0.08);
+  border-left-color: var(--q-cyan);
+  color: #cff6ff;
+}
+
+html[data-realm="quantum"] .status,
+html[data-realm="quantum"] .transform-info {
+  background: rgba(167, 116, 255, 0.12);
+  border: 1px solid rgba(167, 116, 255, 0.3);
+  color: var(--q-ink);
+}
+
+html[data-realm="quantum"] button,
+html[data-realm="quantum"] .btn {
+  background: rgba(19, 31, 61, 0.95);
+  color: var(--q-ink);
+  border-color: rgba(42, 232, 255, 0.45);
+}
+
+html[data-realm="quantum"] button:hover,
+html[data-realm="quantum"] .btn:hover {
+  background: var(--q-cyan);
+  border-color: var(--q-cyan);
+  color: #060b18;
+}
+
+html[data-realm="quantum"] button.active {
+  background: linear-gradient(135deg, var(--q-cyan), var(--q-violet));
+  border-color: var(--q-cyan);
+  color: #050914;
+}
+
+html[data-realm="quantum"] select,
+html[data-realm="quantum"] input[type="text"],
+html[data-realm="quantum"] input[type="number"] {
+  background: #0b1328;
+  color: var(--q-ink);
+  border-color: rgba(42, 232, 255, 0.45);
+}
+
+html[data-realm="quantum"] input[type="range"]::-webkit-slider-runnable-track {
+  background: rgba(42, 232, 255, 0.5);
+}
+html[data-realm="quantum"] input[type="range"]::-webkit-slider-thumb {
+  background: var(--q-magenta);
+  border-color: var(--q-cyan);
+}
+
+/* ---------- Center Interactive Stage + 3D UNO-Flip Wrapper ---------- */
+
+.game-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  perspective: 1700px;
+}
+
+.q-flip-stage {
+  position: relative;
+  pointer-events: auto;
+  transform-style: preserve-3d;
+  transition: transform 0.82s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+  will-change: transform;
+}
+
+.q-flip-stage.is-flipping-quantum {
+  animation: unoFlipQuantum 0.86s cubic-bezier(0.45, 0.02, 0.25, 1) forwards;
+}
+
+.q-flip-stage.is-flipping-classical {
+  animation: unoFlipClassical 0.86s cubic-bezier(0.45, 0.02, 0.25, 1) forwards;
+}
+
+@keyframes unoFlipQuantum {
+  0% {
+    transform: rotateY(0deg) scale(1);
+    filter: brightness(1);
+  }
+  42% {
+    transform: rotateY(88deg) rotateZ(-4deg) scale(0.84) translateZ(80px);
+    filter: brightness(1.6) saturate(1.8);
+  }
+  50% {
+    transform: rotateY(90deg) rotateZ(4deg) scale(0.82) translateZ(100px);
+    filter: brightness(2.1) hue-rotate(40deg);
+  }
+  65% {
+    transform: rotateY(155deg) rotateY(180deg) scale(1.06);
+  }
+  100% {
+    transform: rotateY(360deg) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes unoFlipClassical {
+  0% {
+    transform: rotateY(0deg) scale(1);
+    filter: brightness(1);
+  }
+  42% {
+    transform: rotateY(-88deg) rotateZ(4deg) scale(0.84) translateZ(80px);
+    filter: brightness(1.5);
+  }
+  50% {
+    transform: rotateY(-90deg) rotateZ(-3deg) scale(0.82) translateZ(100px);
+    filter: brightness(1.9);
+  }
+  100% {
+    transform: rotateY(-360deg) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* ---------- Dramatic Top-Center UNO-Flip Toolbar ---------- */
+
+.q-hud-bar {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(239, 244, 230, 0.94);
+  border: 1.5px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(20, 32, 43, 0.2);
+  backdrop-filter: blur(4px);
+  transition: background 0.35s, border-color 0.35s, box-shadow 0.35s;
+}
+
+html[data-realm="quantum"] .q-hud-bar {
+  background: rgba(9, 15, 32, 0.94);
+  border-color: rgba(42, 232, 255, 0.6);
+  box-shadow: 0 0 26px rgba(42, 232, 255, 0.22), 4px 4px 0 rgba(0, 0, 0, 0.6);
+}
+
+html.embed .q-hud-bar,
+html.panels-hidden .q-hud-bar {
+  display: none;
+}
+
+.uno-flip-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 8px 14px !important;
+  font: 700 10.5px/1 var(--mono) !important;
+  letter-spacing: 0.07em !important;
+  text-transform: uppercase;
+  overflow: hidden;
+  border: 1.5px solid var(--ink) !important;
+  background: linear-gradient(120deg, #14202b 0%, #1d354f 52%, #d63a22 100%) !important;
+  color: #eff4e6 !important;
+  transition: transform 0.16s ease, box-shadow 0.2s ease !important;
+}
+
+.uno-flip-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(214, 58, 34, 0.35) !important;
+}
+
+html[data-realm="quantum"] .uno-flip-btn {
+  background: linear-gradient(120deg, #2ae8ff 0%, #a774ff 52%, #ff476f 100%) !important;
+  color: #050914 !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(42, 232, 255, 0.45) !important;
+}
+
+.uno-flip-icon {
+  display: inline-block;
+  font-size: 13px;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-realm="quantum"] .uno-flip-icon {
+  transform: rotate(180deg);
+}
+
+.q-realm-chip {
+  padding: 5px 9px;
+  font: 600 9.5px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  color: var(--ink-soft);
+}
+
+html[data-realm="quantum"] .q-realm-chip {
+  color: var(--q-cyan);
+  border-color: rgba(42, 232, 255, 0.55);
+  background: rgba(42, 232, 255, 0.08);
+}
+
+.q-rules-btn,
+.q-mute-btn {
+  margin: 0 !important;
+  padding: 8px 11px !important;
+  font-size: 10px !important;
+}
+
+/* ---------- Fullscreen UNO-Flip Shockwave Curtain ---------- */
+
+.uno-flip-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+
+.uno-flip-curtain.active {
+  animation: curtainPulse 0.86s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes curtainPulse {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.uno-shockwave {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 3px solid var(--q-cyan);
+  box-shadow: 0 0 40px var(--q-cyan), inset 0 0 40px var(--q-violet);
+  transform: scale(0.1);
+  opacity: 0;
+}
+
+.uno-flip-curtain.to-quantum .uno-shockwave {
+  border-color: #2ae8ff;
+  box-shadow: 0 0 60px #2ae8ff, inset 0 0 40px #a774ff;
+  animation: shockExpand 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.uno-flip-curtain.to-classical .uno-shockwave {
+  border-color: #d63a22;
+  box-shadow: 0 0 50px #d63a22, inset 0 0 36px #eff4e6;
+  animation: shockExpand 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes shockExpand {
+  0% {
+    transform: scale(0.1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(18);
+    opacity: 0;
+  }
+}
+
+.uno-banner {
+  position: relative;
+  padding: 18px 34px;
+  border: 2px solid #fff;
+  background: rgba(6, 11, 24, 0.92);
+  color: #eaf2ff;
+  text-align: center;
+  box-shadow: 0 0 50px rgba(42, 232, 255, 0.45);
+  transform: scale(0.6) rotateX(40deg);
+}
+
+.uno-flip-curtain.to-classical .uno-banner {
+  background: rgba(239, 244, 230, 0.96);
+  color: #14202b;
+  border-color: #14202b;
+  box-shadow: 8px 8px 0 rgba(214, 58, 34, 0.75);
+}
+
+.uno-flip-curtain.active .uno-banner {
+  animation: bannerSnap 0.86s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bannerSnap {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) rotateY(-60deg);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.06) rotateY(0deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1) rotateY(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18) rotateY(45deg);
+  }
+}
+
+.uno-banner-kicker {
+  display: block;
+  font: 600 10px/1.2 var(--mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  margin-bottom: 6px;
+}
+
+.uno-banner-title {
+  display: block;
+  font: 900 clamp(28px, 4vw, 44px) / 0.92 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.uno-banner-sub {
+  display: block;
+  margin-top: 6px;
+  font: 500 10.5px/1.3 var(--mono);
+  opacity: 0.85;
+}
+
+/* ---------- Rules Modal (Standard vs Quantum Side-by-Side) ---------- */
+
+.q-rules-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(12, 19, 27, 0.65);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+html[data-realm="quantum"] .q-rules-backdrop {
+  background: rgba(3, 6, 16, 0.78);
+}
+
+.q-rules-modal {
+  width: min(880px, 95vw);
+  max-height: min(86vh, 720px);
+  overflow-y: auto;
+  background: var(--paper-hi);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 10px 10px 0 rgba(20, 32, 43, 0.35);
+  padding: 24px 26px;
+}
+
+html[data-realm="quantum"] .q-rules-modal {
+  background: #0a1226;
+  color: var(--q-ink);
+  border-color: var(--q-cyan);
+  box-shadow: 0 0 40px rgba(42, 232, 255, 0.2), 10px 10px 0 rgba(0, 0, 0, 0.65);
+}
+
+.q-rules-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid var(--rule);
+  margin-bottom: 18px;
+}
+
+.q-rules-head h3 {
+  margin: 0;
+  font: 800 30px/0.95 var(--display);
+  text-transform: uppercase;
+}
+
+.q-rules-cite {
+  margin: 5px 0 0;
+  font: 500 10.5px/1.4 var(--mono);
+  color: var(--ink-soft);
+}
+
+.q-rules-close {
+  margin: 0 !important;
+  flex: none;
+}
+
+.q-rules-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.q-rule-card {
+  padding: 16px 18px;
+  border: 1.5px solid var(--ink);
+  background: rgba(255, 255, 255, 0.36);
+}
+
+.q-rule-card.quantum-card {
+  background: #070d1e;
+  color: #eaf2ff;
+  border-color: #2ae8ff;
+  box-shadow: inset 0 0 24px rgba(42, 232, 255, 0.08);
+}
+
+.q-rule-card .card-tag {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 8px;
+  font: 700 9.5px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--paper-hi);
+}
+
+.q-rule-card.quantum-card .card-tag {
+  background: linear-gradient(90deg, #2ae8ff, #a774ff);
+  color: #050914;
+}
+
+.q-rule-card h4 {
+  margin: 0 0 8px;
+  font: 800 20px/1 var(--display);
+  text-transform: uppercase;
+}
+
+.q-rule-card ul {
+  margin: 8px 0 0;
+  padding-left: 16px;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.q-rule-card li + li {
+  margin-top: 6px;
+}
+
+.q-rules-fx {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--red);
+  background: rgba(20, 32, 43, 0.06);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+html[data-realm="quantum"] .q-rules-fx {
+  border-left-color: var(--q-cyan);
+  background: rgba(42, 232, 255, 0.08);
+}
+
+@media (max-width: 760px) {
+  .q-hud-bar {
+    top: 8px;
+    max-width: calc(100vw - 16px);
+    padding: 5px 6px;
+    gap: 5px;
+  }
+  .q-realm-chip {
+    display: none;
+  }
+  .uno-flip-btn {
+    padding: 7px 10px !important;
+    font-size: 9.5px !important;
+  }
+  .q-rules-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-flip-stage.is-flipping-quantum,
+  .q-flip-stage.is-flipping-classical {
+    animation-duration: 0.15s;
+  }
+  .uno-flip-curtain.active,
+  .uno-shockwave,
+  .uno-banner {
+    animation-duration: 0.15s !important;
+  }
+}

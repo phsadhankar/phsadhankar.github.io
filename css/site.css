@@ -1009,17 +1009,26 @@ body.locked {
 /* ---------- view switching & singularity atlas ---------- */
 
 body[data-view="home"] .sub-only,
-body[data-view="home"] .software-only {
+body[data-view="home"] .software-only,
+body[data-view="home"] .games-only {
   display: none;
 }
 
 body[data-view="discipline"] .home-only,
-body[data-view="discipline"] .software-only {
+body[data-view="discipline"] .software-only,
+body[data-view="discipline"] .games-only {
   display: none;
 }
 
 body[data-view="software"] .home-only,
-body[data-view="software"] .sub-only {
+body[data-view="software"] .sub-only,
+body[data-view="software"] .games-only {
+  display: none;
+}
+
+body[data-view="games"] .home-only,
+body[data-view="games"] .sub-only,
+body[data-view="games"] .software-only {
   display: none;
 }
 
@@ -1325,8 +1334,8 @@ body[data-view="software"] .sub-only {
 
   .pad-nav a {
     padding: 8px 2px;
-    font-size: 9px;
-    letter-spacing: 0.04em;
+    font-size: 8.2px;
+    letter-spacing: 0.03em;
   }
 
   .answer {
@@ -1378,4 +1387,134 @@ body[data-view="software"] .sub-only {
   .viewer.open {
     transition: none;
   }
+}
+
+/* ---------- games arcade ---------- */
+
+.games-crumb {
+  gap: 10px 18px;
+}
+
+.arcade-flip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  font: 700 10.5px/1 var(--mono);
+  font-stretch: 80%;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-hi);
+  background: linear-gradient(120deg, #14202b 0%, #1d5fa7 55%, #d63a22 100%);
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+  transition: transform 0.16s, box-shadow 0.2s;
+}
+
+.arcade-flip-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 3px 3px 0 rgba(20, 32, 43, 0.28);
+}
+
+.arcade-flip-btn .flip-glyph {
+  display: inline-block;
+  font-size: 13px;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.games-sheet-wrap {
+  perspective: 1800px;
+  transform-style: preserve-3d;
+  transition: background-color 0.45s, color 0.35s, border-color 0.35s;
+}
+
+.games-sheet-wrap.arcade-spin-to-q {
+  animation: arcadeSpinQ 0.76s cubic-bezier(0.35, 0.02, 0.2, 1);
+}
+
+.games-sheet-wrap.arcade-spin-to-c {
+  animation: arcadeSpinC 0.76s cubic-bezier(0.35, 0.02, 0.2, 1);
+}
+
+@keyframes arcadeSpinQ {
+  0% { transform: rotateY(0deg) scale(1); }
+  45% { transform: rotateY(88deg) scale(0.92); filter: brightness(1.4); }
+  55% { transform: rotateY(-88deg) scale(0.92); filter: brightness(1.4); }
+  100% { transform: rotateY(0deg) scale(1); filter: brightness(1); }
+}
+
+@keyframes arcadeSpinC {
+  0% { transform: rotateY(0deg) scale(1); }
+  45% { transform: rotateY(-88deg) scale(0.92); filter: brightness(1.4); }
+  55% { transform: rotateY(88deg) scale(0.92); filter: brightness(1.4); }
+  100% { transform: rotateY(0deg) scale(1); filter: brightness(1); }
+}
+
+.game-pair-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  font: 600 9.5px/1.2 var(--mono);
+  font-stretch: 80%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pair-std {
+  padding: 3px 7px;
+  border: 1px solid var(--ink);
+  background: var(--paper-hi);
+  color: var(--ink);
+}
+
+.pair-vs {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.pair-q {
+  padding: 3px 7px;
+  background: #0d162c;
+  color: #2ae8ff;
+  border: 1px solid #2ae8ff;
+}
+
+/* Dramatic Quantum Regime flip across #games-view */
+body[data-arcade-realm="quantum"] {
+  background-color: #070b18;
+  color: #eaf2ff;
+  --paper: #070b18;
+  --paper-hi: #0d162c;
+  --ink: #eaf2ff;
+  --ink-soft: #96a9c9;
+  --red: #ff476f;
+  --rule: rgba(42, 232, 255, 0.24);
+}
+
+body[data-arcade-realm="quantum"] #games-view[data-realm="quantum"] .arcade-flip-btn {
+  background: linear-gradient(120deg, #2ae8ff 0%, #a774ff 55%, #ff476f 100%);
+  color: #050914;
+  border-color: #eaf2ff;
+}
+
+body[data-arcade-realm="quantum"] #games-view[data-realm="quantum"] .arcade-flip-btn .flip-glyph {
+  transform: rotate(180deg);
+}
+
+body[data-arcade-realm="quantum"] .eq {
+  background: rgba(42, 232, 255, 0.08);
+  border-left-color: #2ae8ff;
+}
+
+body[data-arcade-realm="quantum"] .frame {
+  box-shadow: 0 0 24px rgba(42, 232, 255, 0.16);
+}
+
+.games-empty {
+  padding: 28px;
+  border: 1.5px dashed var(--ink);
+  font-size: 15px;
+  color: var(--ink-soft);
 }

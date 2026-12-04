@@ -16,9 +16,11 @@
         navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === activeHref));
     };
 
-    /* ---------- flatten all simulations across research disciplines ---------- */
+    /* ---------- flatten all simulations & playable quantum games ---------- */
 
     const ALL = [];
+    const LABS = [];
+    const GAME_LIST = [];
     let fig = 0;
     const letters = "ABCDEFGH";
 
@@ -28,10 +30,20 @@
             b.sims.forEach((s) => {
                 s.fig = ++fig;
                 s.section = d.id;
+                s.isGame = false;
                 d.totalSims++;
                 ALL.push(s);
+                LABS.push(s);
             });
         });
+    });
+
+    (window.GAMES || []).forEach((g, idx) => {
+        g.fig = idx + 1;
+        g.section = "games";
+        g.isGame = true;
+        ALL.push(g);
+        GAME_LIST.push(g);
     });
 
     /* ---------- build 4-pole singularity atlas ---------- */
@@ -112,9 +124,49 @@
         if (iframe) fit($(".frame", livePlate), iframe);
     });
 
-    /* ---------- render separated software archive vs research discipline sheets ---------- */
+    /* ---------- render separated software archive, games arcade & research discipline sheets ---------- */
 
     let activeSheetId = "";
+    let arcadeFlipBusy = false;
+
+    function syncArcadeRealmUI() {
+        const view = $("#games-view");
+        if (!view) return;
+        const q = view.dataset.realm === "quantum";
+        const lbl = $("#arcade-flip-label");
+        if (lbl) lbl.textContent = q ? "Flip Arcade to Standard" : "Flip Arcade to Quantum";
+        const kicker = $("#games-kicker");
+        if (kicker) {
+            kicker.textContent = q
+                ? "Quantum Regime Engaged · Superposition · Entanglement · Non-Commuting Play"
+                : "Quantum Game Theory · Based on arXiv:1906.05836 (Cantwell, 2019)";
+        }
+    }
+
+    const arcadeFlipBtn = $("#arcade-flip-btn");
+    if (arcadeFlipBtn) {
+        arcadeFlipBtn.addEventListener("click", () => {
+            if (arcadeFlipBusy) return;
+            arcadeFlipBusy = true;
+            const view = $("#games-view");
+            const wrap = $("#games-sheet-wrap");
+            const next = view.dataset.realm === "quantum" ? "classical" : "quantum";
+            wrap.classList.remove("arcade-spin-to-q", "arcade-spin-to-c");
+            void wrap.offsetWidth;
+            wrap.classList.add(next === "quantum" ? "arcade-spin-to-q" : "arcade-spin-to-c");
+
+            setTimeout(() => {
+                view.dataset.realm = next;
+                document.body.dataset.arcadeRealm = next;
+                syncArcadeRealmUI();
+            }, 340);
+
+            setTimeout(() => {
+                wrap.classList.remove("arcade-spin-to-q", "arcade-spin-to-c");
+                arcadeFlipBusy = false;
+            }, 760);
+        });
+    }
 
     function renderCrumbs(activeId) {
         $("#crumb-tabs").innerHTML = DISCIPLINES.map(
@@ -122,11 +174,103 @@
         ).join("");
     }
 
+    function renderGames() {
+        if (activeSheetId === "games" && document.body.dataset.view === "games") return;
+        stopLive();
+        activeSheetId = "games";
+        document.body.dataset.view = "games";
+        document.body.dataset.arcadeRealm = $("#games-view")?.dataset.realm || "classical";
+        setNav("#games");
+        syncArcadeRealmUI();
+
+        const games = window.GAMES || [];
+        $("#sheet-name").textContent = "Games";
+        $("#games-rail").innerHTML = `
+          <span class="sec-no">Arcade</span>
+          <h2>Quantum Games</h2>
+          <p>Playable classical-vs-quantum duologies inspired by Christopher Cantwell's <em>Quantum Chess</em> framework (<a href="https://arxiv.org/abs/1906.05836" target="_blank" rel="noopener">arXiv:1906.05836</a>).</p>
+          <code class="eq">U_split = (I ⊗ iSwap) · (√iSwap ⊗ I)  ·  P(i) = |⟨i|ψ⟩|²</code>
+          <p class="how">Every title pairs its <strong>Standard</strong> game, <strong>Rules</strong> ledger, and <strong>Quantum Equivalent</strong> behind an UNO-Flip style regime toggle (<kbd>F</kbd> flips inside any game).</p>
+          <p class="more"><a href="https://arxiv.org/abs/1906.05836" target="_blank" rel="noopener">Read arXiv:1906.05836 ↗</a></p>
+        `;
+
+        const platesHtml = games.length
+            ? `
+            <div class="branch">
+              <div class="branch-head">
+                <span class="b-no">Q</span>
+                <h3>arXiv:1906.05836 Compendium (${games.length} ${games.length === 1 ? "Game" : "Games"})</h3>
+                <span class="b-count">Standard ⇄ Quantum</span>
+              </div>
+              <div class="plates">
+                ${games
+                    .map((g, i) => {
+                        const n = String(i + 1).padStart(2, "0");
+                        const style = `--span:${g.span || 6};--ar:${g.ar || "16 / 10"};--dy:${g.dy || 0}px` + (g.start ? `;--start:${g.start}` : "");
+                        return `
+                      <a class="plate game-plate" href="#/${g.slug}" data-slug="${g.slug}" style="${style}">
+                        <div class="mat">
+                          <div class="frame">
+                            <img src="assets/posters/${g.slug}.jpg" alt="" />
+                            <span class="tag">Game ${n} · ${esc(g.ref)}</span>
+                            <span class="state"><span class="idle">Hover to run</span><span class="run">Live</span></span>
+                          </div>
+                        </div>
+                        <div class="cap">
+                          <h4>${esc(g.title)}</h4>
+                          <div class="game-pair-tags">
+                            <span class="pair-std">Standard: ${esc(g.classicalName)}</span>
+                            <span class="pair-vs">⇄</span>
+                            <span class="pair-q">Quantum: ${esc(g.quantumName)}</span>
+                          </div>
+                          <code class="eq">${esc(g.eq)}</code>
+                          <p>${esc(g.note)}</p>
+                        </div>
+                      </a>`;
+                    })
+                    .join("")}
+              </div>
+            </div>`
+            : `<div class="games-empty"><p>Initializing arXiv:1906.05836 arcade modules — open any title below as they come online.</p></div>`;
+
+        const gameRepos = SOFTWARE.filter((p) => p.tags.includes("games"));
+        const repoHtml = gameRepos.length
+            ? `
+          <div class="sub-software">
+            <div class="branch-head">
+              <span class="b-no">+</span>
+              <h3>Additional Game &amp; Bot Repositories</h3>
+              <span class="b-count">${gameRepos.length} repos</span>
+            </div>
+            <div class="ledger">
+              ${gameRepos
+                  .map(
+                      (p) => `
+                <a class="row" href="${esc(p.url)}" target="_blank" rel="noopener">
+                  <h4>${esc(p.name)}${p.live ? '<span class="badge">LIVE</span>' : ""}</h4>
+                  <span class="txt">${esc(p.text)}</span>
+                  <span class="stack">${esc(p.stack)}</span>
+                  <span class="go">↗</span>
+                </a>`
+                  )
+                  .join("")}
+            </div>
+          </div>`
+            : "";
+
+        const gBody = $("#games-body");
+        gBody.innerHTML = platesHtml + repoHtml;
+        wirePlates(gBody);
+        document.title = "Games — Pruthviraj Sadhankar";
+        window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
     function renderSoftware() {
         if (activeSheetId === "software" && document.body.dataset.view === "software") return;
         stopLive();
         activeSheetId = "software";
         document.body.dataset.view = "software";
+        delete document.body.dataset.arcadeRealm;
         setNav("#software");
 
         $("#sheet-name").textContent = "Software";
@@ -172,6 +316,7 @@
         stopLive();
         activeSheetId = id;
         document.body.dataset.view = "discipline";
+        delete document.body.dataset.arcadeRealm;
         setNav("");
         renderCrumbs(id);
 
@@ -260,6 +405,7 @@
         stopLive();
         activeSheetId = "";
         document.body.dataset.view = "home";
+        delete document.body.dataset.arcadeRealm;
         $("#sheet-name").textContent = "Index";
         document.title = "Pruthviraj Sadhankar";
         if (scrollTarget === "top") {
@@ -284,7 +430,7 @@
     function showSim(i) {
         const s = ALL[(i + ALL.length) % ALL.length];
         current = ALL.indexOf(s);
-        $("#v-fig").textContent = "Fig. " + String(s.fig).padStart(2, "0");
+        $("#v-fig").textContent = (s.isGame ? "Game " : "Fig. ") + String(s.fig).padStart(2, "0");
         $("#v-title").textContent = s.title;
         $("#v-eq").textContent = s.eq;
         $("#v-open").href = `pages/${s.slug}.html`;
@@ -295,9 +441,11 @@
     function openViewer(slug) {
         const i = ALL.findIndex((s) => s.slug === slug);
         if (i < 0) return;
-        const sec = ALL[i].section;
-        if (document.body.dataset.view !== "discipline" && sec) {
-            renderDiscipline(sec);
+        const item = ALL[i];
+        if (item.isGame) {
+            if (document.body.dataset.view !== "games") renderGames();
+        } else if (document.body.dataset.view !== "discipline" && item.section) {
+            renderDiscipline(item.section);
         }
         stopLive();
         clearTimeout(closeTimer);
@@ -333,6 +481,10 @@
             renderSoftware();
             return;
         }
+        if (secId === "games") {
+            renderGames();
+            return;
+        }
         if (DISCIPLINES.some((d) => d.id === secId)) {
             renderDiscipline(secId);
             return;
@@ -341,7 +493,11 @@
     }
 
     function go(step) {
-        const s = ALL[(current + step + ALL.length) % ALL.length];
+        const curItem = ALL[current];
+        const pool = curItem && curItem.isGame ? GAME_LIST : LABS;
+        if (!pool.length) return;
+        const idx = pool.indexOf(curItem);
+        const s = pool[(idx + step + pool.length) % pool.length];
         location.replace("#/" + s.slug);
     }
 
