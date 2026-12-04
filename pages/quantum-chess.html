@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quantum Chess — arXiv:1906.05836 (Cantwell 2019)</title>
+    <script src="../js/panels.js"></script>
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/quantum-game.css" />
+    <link rel="stylesheet" href="../css/quantum-chess.css" />
+  </head>
+  <body>
+    <div class="info">
+      <h2>Quantum Chess</h2>
+      <p id="qc-blurb">
+        Standard 8×8 Chess. Flip to <strong>Quantum Regime</strong> for Cantwell's
+        64-qubit occupancy superposition, √iSwap Split moves, Hermitian-conjugate Merge
+        interference, and Born projective measurements (arXiv:1906.05836).
+      </p>
+      <div class="equation" id="qc-eq">
+        Classical: Basis state |B⟩ ∈ {0,1}⁶⁴  ·  Check &amp; Checkmate rules
+      </div>
+      <div class="status" id="qc-status">White to move · Select any white piece</div>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label for="qc-opp-sel">Match Mode</label>
+        <select id="qc-opp-sel">
+          <option value="ai">vs Tactical AI (Black)</option>
+          <option value="2p">2 Players (Local)</option>
+        </select>
+      </div>
+
+      <div class="control-group" id="qc-mode-wrap" hidden>
+        <label>Quantum Operator (§6 &amp; §8)</label>
+        <div class="op-grid" id="qc-op-grid">
+          <button type="button" data-op="std" class="active">Move / Capture</button>
+          <button type="button" data-op="split">Split (s∧t₁t₂)</button>
+          <button type="button" data-op="merge">Merge (s₁s₂∧t)</button>
+        </div>
+      </div>
+
+      <div class="control-group" id="qc-preset-wrap" hidden>
+        <label for="qc-preset-sel">Board &amp; §11 Physics Presets</label>
+        <select id="qc-preset-sel">
+          <option value="full">Full 8×8 Quantum Chess (Cantwell)</option>
+          <option value="bell">§11.1 Bell State Lab (King a1)</option>
+          <option value="interf">§11.2 Interference Demo (a1∧a2b1)</option>
+          <option value="akl">§2.4 Selim Akl Type-Superposition</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="qc-new-btn">Reset Board</button>
+        <button type="button" id="qc-demo-step-btn" hidden>Run Split Step</button>
+      </div>
+
+      <div class="status" id="qc-telemetry">
+        <strong>K_W:</strong> 100% · <strong>K_B:</strong> 100%<br />
+        <strong>Hilbert |𝒮|:</strong> 1 branch · Turn: White
+      </div>
+    </div>
+
+    <main class="game-shell">
+      <div class="q-flip-stage" id="qc-stage">
+        <div class="qc-card">
+          <div class="qc-head">
+            <span class="qc-badge" id="qc-badge">CLASSICAL CHESS 8×8</span>
+            <span class="qc-meta" id="qc-meta">White to play</span>
+          </div>
+
+          <div class="qc-board-wrap">
+            <svg class="qc-links" id="qc-links" viewBox="0 0 400 400" aria-hidden="true"></svg>
+            <div class="qc-grid" id="qc-grid" role="grid" aria-label="Chessboard"></div>
+          </div>
+
+          <div class="qc-log-bar" id="qc-log-bar">
+            <span>Notation: <strong id="qc-last-alg">—</strong></span>
+            <span id="qc-meas-note">Deterministic basis</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="../js/qgame-fx.js"></script>
+    <script src="../js/quantum-chess.js"></script>
+  </body>
+</html>

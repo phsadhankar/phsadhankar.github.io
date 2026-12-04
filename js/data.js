@@ -572,7 +572,21 @@ window.TOOLBOX = [
     {
         name: "Theory",
         items: ["Program synthesis", "Formal methods", "Type systems", "Quantum circuits", "Compiler design", "Graph theory", "Linear algebra"],
-    },,
+    },
+];
+
+window.GAMES = [
+    {
+        slug: "quantum-ttt",
+        title: "Quantum Tic-Tac-Toe",
+        classicalName: "3×3 Classical Grid",
+        quantumName: "Goff Spooky & Collapse",
+        ref: "§2.1 · Goff [13] / Nagy [23]",
+        eq: "|X_k⟩ = (|i⟩ + |j⟩)/√2  ·  Cycle ⇒ Measure & Collapse",
+        note: "Classical 3×3 tic-tac-toe vs Allan Goff's entangled subscript moves, cycle-triggered collapse (opponent choice or Born 50/50), and 1.0/0.5 scoring.",
+        span: 6,
+        ar: "16 / 10",
+    },
     {
         slug: "quantum-minesweeper",
         title: "Quantum Minesweeper",
@@ -584,7 +598,7 @@ window.TOOLBOX = [
         span: 6,
         ar: "16 / 10",
         dy: 56,
-    },,
+    },
     {
         slug: "quantum-cat-hounds",
         title: "Schrödinger Cat & Hounds",
@@ -595,7 +609,7 @@ window.TOOLBOX = [
         note: "Classical corner-the-fox pursuit vs Schrödinger's Cat splitting across diagonals with complex interference and probabilistic Hound box measurements.",
         span: 6,
         ar: "16 / 10",
-    },,
+    },
     {
         slug: "quantum-go",
         title: "Quantum Go",
@@ -607,5 +621,17 @@ window.TOOLBOX = [
         span: 6,
         ar: "16 / 10",
         dy: 56,
+    },
+    {
+        slug: "quantum-chess",
+        title: "Quantum Chess",
+        classicalName: "Standard 8×8 Chess",
+        quantumName: "Cantwell 64-Qubit & Akl",
+        ref: "§§3–11 · Cantwell & §2.4 · Akl",
+        eq: "U_split = (I⊗iSwap)(√iSwap⊗I)  ·  U_merge = U_split†",
+        note: "FIDE Chess vs Christopher Cantwell's 64-qubit superposition, √iSwap Split/Merge interference, Bell/Interference labs, and Selim Akl type-superposition.",
+        span: 10,
+        start: 2,
+        ar: "16 / 10",
     },
 ];

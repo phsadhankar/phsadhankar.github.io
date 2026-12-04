@@ -1,0 +1,266 @@
+.info {
+  width: 288px;
+}
+
+.controls {
+  top: 20px;
+  right: 20px;
+  width: 284px;
+}
+
+.op-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.op-grid button {
+  margin: 0;
+  padding: 6px 4px;
+  font-size: 9px;
+}
+
+.btn-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.btn-row > button {
+  flex: 1;
+  margin: 0;
+  padding: 7px 6px;
+  font-size: 9.5px;
+}
+
+.qc-card {
+  width: min(474px, 92vw);
+  padding: 14px 16px 14px;
+  background: rgba(239, 244, 230, 0.96);
+  border: 2px solid var(--ink);
+  box-shadow: 8px 8px 0 rgba(20, 32, 43, 0.22);
+  transition: background 0.35s, border-color 0.35s, box-shadow 0.35s;
+}
+
+html[data-realm="quantum"] .qc-card {
+  background: rgba(8, 15, 34, 0.94);
+  border-color: var(--q-cyan);
+  box-shadow: 0 0 42px rgba(42, 232, 255, 0.2), 8px 8px 0 rgba(0, 0, 0, 0.65);
+}
+
+.qc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.qc-badge {
+  padding: 3px 8px;
+  font: 700 9.5px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--paper-hi);
+}
+
+html[data-realm="quantum"] .qc-badge {
+  background: linear-gradient(90deg, var(--q-cyan), var(--q-violet));
+  color: #050914;
+}
+
+.qc-meta {
+  font: 600 10px/1.2 var(--mono);
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+html[data-realm="quantum"] .qc-meta {
+  color: #bceeff;
+}
+
+.qc-board-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 2px solid var(--ink);
+}
+
+html[data-realm="quantum"] .qc-board-wrap {
+  border-color: rgba(42, 232, 255, 0.65);
+}
+
+.qc-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.qc-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  height: 100%;
+}
+
+.qc-sq {
+  position: relative;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  text-transform: none !important;
+}
+
+.qc-sq.light {
+  background: rgba(239, 244, 230, 0.92) !important;
+}
+
+.qc-sq.dark {
+  background: rgba(162, 182, 152, 0.78) !important;
+}
+
+html[data-realm="quantum"] .qc-sq.light {
+  background: rgba(12, 20, 42, 0.88) !important;
+}
+
+html[data-realm="quantum"] .qc-sq.dark {
+  background: rgba(22, 36, 72, 0.92) !important;
+}
+
+.qc-sq.sel-src {
+  box-shadow: inset 0 0 0 3px var(--red) !important;
+}
+
+html[data-realm="quantum"] .qc-sq.sel-src {
+  box-shadow: inset 0 0 0 3px var(--q-gold) !important;
+}
+
+.qc-sq.sel-s2 {
+  box-shadow: inset 0 0 0 3px var(--q-violet) !important;
+}
+
+.qc-sq.sel-t1 {
+  box-shadow: inset 0 0 0 3px var(--q-emerald) !important;
+}
+
+.qc-sq.legal::after {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgba(29, 95, 167, 0.65);
+  z-index: 4;
+}
+
+html[data-realm="quantum"] .qc-sq.legal::after {
+  background: rgba(42, 232, 255, 0.75);
+  box-shadow: 0 0 8px rgba(42, 232, 255, 0.75);
+}
+
+.qc-sq.legal.capture-hint::after {
+  width: 78%;
+  height: 78%;
+  background: transparent;
+  border: 2.5px solid var(--red);
+  box-shadow: none;
+}
+
+html[data-realm="quantum"] .qc-sq.legal.capture-hint::after {
+  border-color: var(--q-magenta);
+}
+
+.sq-coord {
+  position: absolute;
+  left: 2px;
+  bottom: 1px;
+  font: 500 7.5px/1 var(--mono);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.chess-glyph {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(22px, 3.2vw, 31px);
+  line-height: 1;
+  user-select: none;
+}
+
+.chess-glyph.white-pc {
+  color: #14202b;
+  text-shadow: 0 1px 0 #ffffff;
+}
+
+.chess-glyph.black-pc {
+  color: #8f2213;
+}
+
+html[data-realm="quantum"] .chess-glyph.white-pc {
+  color: #2ae8ff;
+  text-shadow: 0 0 10px rgba(42, 232, 255, 0.65);
+}
+
+html[data-realm="quantum"] .chess-glyph.black-pc {
+  color: #ff476f;
+  text-shadow: 0 0 10px rgba(255, 71, 111, 0.65);
+}
+
+.q-prob-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  padding: 1px 3px;
+  font: 700 8px/1 var(--mono);
+  background: rgba(5, 10, 24, 0.85);
+  color: var(--q-cyan);
+  border: 1px solid rgba(42, 232, 255, 0.45);
+  z-index: 3;
+}
+
+.q-prob-badge.akl {
+  color: var(--q-gold);
+  border-color: var(--q-gold);
+}
+
+.qc-log-bar {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--rule);
+  background: rgba(20, 32, 43, 0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font: 500 9.5px/1.2 var(--mono);
+}
+
+html[data-realm="quantum"] .qc-log-bar {
+  border-color: rgba(42, 232, 255, 0.25);
+  background: rgba(42, 232, 255, 0.06);
+  color: #bfefff;
+}
+
+@media (max-width: 960px) {
+  .info,
+  .controls {
+    display: none;
+  }
+  .qc-card {
+    width: min(370px, 94vw);
+    padding: 10px;
+  }
+}
