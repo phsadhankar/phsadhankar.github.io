@@ -595,5 +595,17 @@ window.TOOLBOX = [
         note: "Classical corner-the-fox pursuit vs Schrödinger's Cat splitting across diagonals with complex interference and probabilistic Hound box measurements.",
         span: 6,
         ar: "16 / 10",
+    },,
+    {
+        slug: "quantum-go",
+        title: "Quantum Go",
+        classicalName: "9×9 Weiqi",
+        quantumName: "Ranchin Entangled Pairs",
+        ref: "§2 · Ranchin [26]",
+        eq: "|p₁⟩ + |p₂⟩  ·  Contact ⇒ 3-Step Collapse Cascade",
+        note: "Classical 9×9 territory & captures vs Ranchin's entangled-stone Go where suspended pairs collapse only upon contact.",
+        span: 6,
+        ar: "16 / 10",
+        dy: 56,
     },
 ];

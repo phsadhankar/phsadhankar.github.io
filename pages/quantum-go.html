@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quantum Go — arXiv:1906.05836 §2 / arXiv:1603.04751</title>
+    <script src="../js/panels.js"></script>
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/quantum-game.css" />
+    <link rel="stylesheet" href="../css/quantum-go.css" />
+  </head>
+  <body>
+    <div class="info">
+      <h2>Quantum Go</h2>
+      <p id="go-blurb">
+        Classical 9×9 Go (Weiqi). Flip to <strong>Quantum Regime</strong> to place
+        entangled pairs of stones that stay suspended until orthogonal contact triggers
+        Ranchin's 3-step collapse (arXiv:1603.04751).
+      </p>
+      <div class="equation" id="go-eq">
+        Classical: 1 stone / turn · Capture when liberties = 0
+      </div>
+      <div class="status" id="go-status">Black to play · Click any empty intersection</div>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label for="go-opp-sel">Opponent</label>
+        <select id="go-opp-sel">
+          <option value="ai">vs Tactical Go AI (White)</option>
+          <option value="2p">2 Players (Local)</option>
+        </select>
+      </div>
+
+      <div class="control-group" id="go-variant-wrap" hidden>
+        <label for="go-variant-sel">Contact Rule (Ranchin 2016)</label>
+        <select id="go-variant-sel">
+          <option value="std">Standard Quantum Go (Orthogonal Contact)</option>
+          <option value="weak">Weak Quantum Go (Ortho + Diagonal)</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="go-pass-btn">Pass Turn</button>
+        <button type="button" id="go-new-btn">New Goban</button>
+      </div>
+
+      <div class="status" id="go-score-box">
+        <strong>Captures:</strong> B 0 · W 0<br />
+        <strong>Area + 5.5 Komi:</strong> B 0.0 · W 5.5
+      </div>
+    </div>
+
+    <main class="game-shell">
+      <div class="q-flip-stage" id="go-stage">
+        <div class="go-card">
+          <div class="go-head">
+            <span class="go-badge" id="go-badge">CLASSICAL 9×9 GOBAN</span>
+            <span class="go-meta" id="go-meta">Black's turn</span>
+          </div>
+
+          <div class="go-board-wrap">
+            <svg class="go-svg" id="go-svg" viewBox="0 0 400 400" aria-hidden="true"></svg>
+            <div class="go-hits" id="go-hits" role="grid" aria-label="9x9 Go board"></div>
+          </div>
+
+          <div class="collapse-prompt" id="go-collapse-box" hidden>
+            <span id="go-collapse-msg">Contact! Choose which stone of the entangled pair stays:</span>
+            <div class="btn-row" id="go-collapse-btns"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="../js/qgame-fx.js"></script>
+    <script src="../js/quantum-go.js"></script>
+  </body>
+</html>
