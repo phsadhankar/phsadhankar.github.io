@@ -1,0 +1,253 @@
+.info {
+  width: 288px;
+}
+
+.controls {
+  top: 20px;
+  right: 20px;
+  width: 284px;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.tool-grid button {
+  margin: 0;
+  padding: 7px 6px;
+  font-size: 9.5px;
+}
+
+.btn-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.btn-row > button {
+  flex: 1;
+  margin: 0;
+}
+
+.ms-card {
+  width: min(468px, 92vw);
+  padding: 16px 18px 18px;
+  background: rgba(239, 244, 230, 0.96);
+  border: 2px solid var(--ink);
+  box-shadow: 8px 8px 0 rgba(20, 32, 43, 0.22);
+  transition: background 0.35s, border-color 0.35s, box-shadow 0.35s;
+}
+
+html[data-realm="quantum"] .ms-card {
+  background: rgba(8, 15, 34, 0.94);
+  border-color: var(--q-cyan);
+  box-shadow: 0 0 42px rgba(42, 232, 255, 0.2), 8px 8px 0 rgba(0, 0, 0, 0.65);
+}
+
+.ms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ms-badge {
+  padding: 3px 8px;
+  font: 700 9.5px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--paper-hi);
+}
+
+html[data-realm="quantum"] .ms-badge {
+  background: linear-gradient(90deg, var(--q-cyan), var(--q-emerald));
+  color: #050914;
+}
+
+.ms-meta {
+  font: 600 10px/1.2 var(--mono);
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+html[data-realm="quantum"] .ms-meta {
+  color: #bceeff;
+}
+
+.ms-board-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 2px solid var(--ink);
+  background: rgba(228, 236, 217, 0.72);
+}
+
+html[data-realm="quantum"] .ms-board-wrap {
+  border-color: rgba(42, 232, 255, 0.65);
+  background: rgba(5, 10, 24, 0.92);
+}
+
+.ms-bonds {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ms-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  width: 100%;
+  height: 100%;
+}
+
+.ms-cell {
+  position: relative;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid rgba(20, 32, 43, 0.25) !important;
+  background: rgba(239, 244, 230, 0.92) !important;
+  color: var(--ink) !important;
+  font: 700 13px/1 var(--mono) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 0.12s, transform 0.08s;
+}
+
+.ms-cell:hover {
+  filter: brightness(0.95);
+}
+
+.ms-cell.open {
+  background: rgba(205, 219, 194, 0.52) !important;
+}
+
+.ms-cell.mine-boom {
+  background: var(--red) !important;
+  color: var(--paper-hi) !important;
+}
+
+.ms-cell.flagged {
+  background: rgba(214, 58, 34, 0.16) !important;
+  color: var(--red) !important;
+}
+
+html[data-realm="quantum"] .ms-cell {
+  border-color: rgba(42, 232, 255, 0.18) !important;
+  background: rgba(15, 25, 52, 0.9) !important;
+  color: var(--q-ink) !important;
+}
+
+html[data-realm="quantum"] .ms-cell:hover {
+  background: rgba(42, 232, 255, 0.16) !important;
+}
+
+html[data-realm="quantum"] .ms-cell.open {
+  background: rgba(6, 11, 24, 0.72) !important;
+}
+
+html[data-realm="quantum"] .ms-cell.mine-boom {
+  background: #ff2e55 !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 0 12px #ffd166 !important;
+}
+
+html[data-realm="quantum"] .ms-cell.ev-mine {
+  background: rgba(167, 116, 255, 0.26) !important;
+  color: #ffd166 !important;
+  border-color: var(--q-gold) !important;
+}
+
+html[data-realm="quantum"] .ms-cell.ev-safe {
+  background: rgba(62, 242, 167, 0.14) !important;
+  color: var(--q-emerald) !important;
+}
+
+html[data-realm="quantum"] .ms-cell.ent-pick {
+  box-shadow: inset 0 0 0 2.5px var(--q-violet) !important;
+}
+
+.ms-prob-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--q-magenta);
+  opacity: 0.75;
+}
+
+.ms-sub {
+  font-size: 8px;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.num-1 { color: #1d5fa7 !important; }
+.num-2 { color: #2b7a3d !important; }
+.num-3 { color: #d63a22 !important; }
+.num-4 { color: #6c2d91 !important; }
+html[data-realm="quantum"] .num-1 { color: #2ae8ff !important; }
+html[data-realm="quantum"] .num-2 { color: #3ef2a7 !important; }
+html[data-realm="quantum"] .num-3 { color: #ff476f !important; }
+html[data-realm="quantum"] .num-4 { color: #ffd166 !important; }
+
+.ensemble-bar {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(42, 232, 255, 0.28);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ens-label {
+  font: 600 9.5px/1 var(--mono);
+  color: var(--q-cyan);
+  text-transform: uppercase;
+}
+
+.ens-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ens-chip {
+  padding: 3px 6px;
+  font: 600 9.5px/1 var(--mono);
+  border: 1px solid rgba(42, 232, 255, 0.5);
+  background: rgba(42, 232, 255, 0.1);
+  color: #eaf2ff;
+}
+
+.ens-chip.dead {
+  opacity: 0.25;
+  text-decoration: line-through;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 960px) {
+  .info,
+  .controls {
+    display: none;
+  }
+  .ms-card {
+    width: min(370px, 94vw);
+    padding: 12px;
+  }
+}

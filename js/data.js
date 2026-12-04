@@ -572,5 +572,17 @@ window.TOOLBOX = [
     {
         name: "Theory",
         items: ["Program synthesis", "Formal methods", "Type systems", "Quantum circuits", "Compiler design", "Graph theory", "Linear algebra"],
+    },,
+    {
+        slug: "quantum-minesweeper",
+        title: "Quantum Minesweeper",
+        classicalName: "9×9 Minefield",
+        quantumName: "EV & Entangled Ensemble",
+        ref: "§2.2 · Gordon [14]",
+        eq: "|Ψ⟩ = ∑ α_k |B_k⟩  ·  Elitzur–Vaidman Interaction-Free Test",
+        note: "Standard bitboard Minesweeper vs a multi-world mine superposition featuring Born-sampled digs, non-detonating EV bomb probes, and Bell parity links.",
+        span: 6,
+        ar: "16 / 10",
+        dy: 56,
     },
 ];

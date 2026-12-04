@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quantum Minesweeper — arXiv:1906.05836 §2.2</title>
+    <script src="../js/panels.js"></script>
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/quantum-game.css" />
+    <link rel="stylesheet" href="../css/quantum-minesweeper.css" />
+  </head>
+  <body>
+    <div class="info">
+      <h2>Quantum Minesweeper</h2>
+      <p id="ms-blurb">
+        Classical 9×9 minefield. Flip to <strong>Quantum Regime</strong> to probe a
+        coherent superposition of mine configurations using Elitzur–Vaidman
+        interaction-free tests &amp; entanglement measurements.
+      </p>
+      <div class="equation" id="ms-eq">
+        Classical: single fixed bitmask B  ·  c_i = ∑_{j ∈ N(i)} m_j
+      </div>
+      <div class="status" id="ms-status">Clear all safe squares or flag all 10 mines</div>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label id="probe-label">Probe Tool</label>
+        <div class="tool-grid" id="tool-grid">
+          <button type="button" data-tool="reveal" class="active">Reveal / Measure</button>
+          <button type="button" data-tool="flag">Flag Mine</button>
+          <button type="button" data-tool="ev" class="q-only-tool" hidden>EV Interaction-Free</button>
+          <button type="button" data-tool="entangle" class="q-only-tool" hidden>Entangle Link (A,B)</button>
+        </div>
+      </div>
+
+      <div class="control-group" id="ensemble-wrap" hidden>
+        <label for="branches-sel">Superposition Ensemble Size |Ψ⟩</label>
+        <select id="branches-sel">
+          <option value="2">2 Superposed Worlds (Bell Pair)</option>
+          <option value="4" selected>4 Superposed Worlds</option>
+          <option value="6">6 Superposed Worlds</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="new-ms-btn">New Field</button>
+        <button type="button" id="hint-ms-btn">Peek / Check</button>
+      </div>
+
+      <div class="status" id="ms-telemetry">
+        <strong>Mines:</strong> 10 · <strong>Flags:</strong> 0<br />
+        <strong>Surviving Branches:</strong> 1 / 1
+      </div>
+    </div>
+
+    <main class="game-shell">
+      <div class="q-flip-stage" id="ms-stage">
+        <div class="ms-card">
+          <div class="ms-head">
+            <span class="ms-badge" id="ms-badge">CLASSICAL 9×9 · 10 MINES</span>
+            <span class="ms-meta" id="ms-meta">Click to dig · Right-click to flag</span>
+          </div>
+
+          <div class="ms-board-wrap">
+            <svg class="ms-bonds" id="ms-bonds" viewBox="0 0 360 360" aria-hidden="true"></svg>
+            <div class="ms-grid" id="ms-grid" role="grid" aria-label="Minesweeper grid"></div>
+          </div>
+
+          <div class="ensemble-bar" id="ensemble-bar" hidden>
+            <span class="ens-label">|Ψ⟩ Branches:</span>
+            <div class="ens-chips" id="ens-chips"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="../js/qgame-fx.js"></script>
+    <script src="../js/quantum-minesweeper.js"></script>
+  </body>
+</html>
