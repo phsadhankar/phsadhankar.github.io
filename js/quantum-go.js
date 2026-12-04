@@ -406,7 +406,7 @@
 
         $("go-blurb").innerHTML = isQ
             ? "Ranchin Quantum Go (2016): place pairs of <strong>entangled stones</strong> per turn; contact triggers the 3-step collapse before Go captures apply."
-            : "Classical 9×9 Go (Weiqi). Flip to <strong>Quantum Regime</strong> to play Ranchin's entangled-pair Go.";
+            : "Standard 9×9 Go (Weiqi). Capture opponent groups by removing their last liberty while obeying the Ko rule.";
 
         $("go-eq").textContent = isQ
             ? "Move: |Black⟩ → |x₁⟩+|x₂⟩  ·  Contact ⇒ 3-Step Collapse Cascade"

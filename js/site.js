@@ -144,7 +144,7 @@
         if (kicker) {
             kicker.textContent = q
                 ? "Quantum Regime Engaged · Based on arXiv:1906.05836 (Cantwell, 2019)"
-                : "Standard Classical Games · Flip to Quantum for arXiv:1906.05836 Equivalents";
+                : "Classical Arcade · Standard Board & Logic Games";
         }
     }
 
@@ -205,10 +205,9 @@
             : `
           <span class="sec-no">Arcade</span>
           <h2>Classic Games</h2>
-          <p>Five regular board and logic games — standard Tic-Tac-Toe, Minesweeper, Fox &amp; Hounds, 9×9 Go, and FIDE Chess — each paired with a side-by-side <strong>Rules</strong> ledger.</p>
-          <code class="eq">Deterministic Play  ·  Flip ⇄ for arXiv:1906.05836 Quantum Mode</code>
-          <p class="how">Showing <strong>Regular Classical</strong> versions. Hit <strong>Flip Arcade to Quantum</strong> above (or press <kbd>F</kbd> inside any game) to trigger the UNO-Flip regime shift!</p>
-          <p class="more"><a href="https://arxiv.org/abs/1906.05836" target="_blank" rel="noopener">Paper arXiv:1906.05836 ↗</a></p>
+          <p>Five regular board and logic games — standard Tic-Tac-Toe, Minesweeper, Fox &amp; Hounds, 9×9 Go, and FIDE Chess.</p>
+          <code class="eq">Deterministic State  ·  Standard Strategy &amp; Logic Rules</code>
+          <p class="how">Hover any plate to play a live classical preview, or click to launch full screen.</p>
         `;
 
         const platesHtml = games.length
@@ -241,9 +240,7 @@
                         <div class="cap">
                           <h4>${esc(title)}</h4>
                           <div class="game-pair-tags">
-                            <span class="pair-std${!isQ ? " active-pair" : ""}">Standard: ${esc(g.classicalName)}</span>
-                            <span class="pair-vs">⇄</span>
-                            <span class="pair-q${isQ ? " active-pair" : ""}">Quantum: ${esc(g.quantumName)}</span>
+                            ${isQ ? `<span class="pair-q active-pair">Quantum: ${esc(g.quantumName)}</span>` : `<span class="pair-std active-pair">${esc(g.classicalName)}</span>`}
                           </div>
                           <code class="eq">${esc(eq)}</code>
                           <p>${esc(note)}</p>

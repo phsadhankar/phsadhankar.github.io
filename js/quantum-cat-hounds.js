@@ -455,11 +455,14 @@
         const optCat = document.querySelector('#ch-role-sel option[value="cat"]');
         if (optCat) optCat.textContent = isQ ? "Schrödinger Cat (vs Hound AI)" : "Fox (vs Hound AI)";
         const resetBtn = $("ch-undo-btn");
-        if (resetBtn) resetBtn.textContent = isQ ? "Reset Wave" : "Reset Pieces";
+        if (resetBtn) {
+            resetBtn.hidden = !isQ;
+            resetBtn.textContent = "Reset Wave";
+        }
 
         $("ch-blurb").innerHTML = isQ
             ? "Schrödinger Cat &amp; Hounds (Gordon &amp; Gordon 2012): split the Cat into superpositions <strong>|+i⟩</strong>, interfere amplitudes, and survive Hound box measurements."
-            : "Classical Fox &amp; Hounds on an 8×8 grid. Flip to <strong>Quantum Regime</strong> to split the Cat into a complex wavefunction.";
+            : "Standard Fox &amp; Hounds on an 8×8 grid. Hounds step diagonally forward; the Fox moves in all four diagonal directions to reach Row 1.";
 
         $("ch-eq").textContent = isQ
             ? "|ψ⟩ = ∑ α_{r,c} |r,c⟩  ·  Split: U = (|t₁⟩ + i|t₂⟩)/√2  ·  Box P = |α|²"

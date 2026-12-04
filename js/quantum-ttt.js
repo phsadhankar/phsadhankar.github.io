@@ -379,7 +379,7 @@
 
         $("mode-blurb").innerHTML = isQ
             ? "Quantum Tic-Tac-Toe (Goff 2006 / Nagy 2012): place spooky marks <strong>X_k, O_k</strong> across two entangled squares until closing a cycle triggers measurement collapse."
-            : "Standard 3×3 grid. Flip to <strong>Quantum Regime</strong> to place spooky subscripted pairs X_k, O_k and trigger entanglement-cycle collapse.";
+            : "Standard 3×3 Tic-Tac-Toe. Alternate deterministic X and O marks against Minimax AI or locally to complete 3-in-a-row.";
 
         $("mode-eq").textContent = isQ
             ? "|ψ_k⟩ = (|s_a⟩ + |s_b⟩)/√2  ·  Cycle Closure ⇒ Collapse Cascade"

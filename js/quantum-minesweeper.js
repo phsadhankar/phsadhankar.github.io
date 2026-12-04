@@ -352,7 +352,7 @@
 
         $("ms-blurb").innerHTML = isQ
             ? "Quantum Minesweeper (Gordon &amp; Gordon 2010): the board begins in an equal superposition <strong>|Ψ⟩ = ∑ |B_k⟩</strong>. Use EV interaction-free probes and Bell parity links to avoid detonation."
-            : "Classical 9×9 minefield. Flip to <strong>Quantum Regime</strong> to probe a coherent superposition of mine configurations.";
+            : "Standard 9×9 Minesweeper with 10 hidden mines. Reveal safe cells, chord on satisfied numbers, and flag every mine.";
 
         $("ms-eq").textContent = isQ
             ? "|Ψ⟩ = ∑ α_k |B_k⟩  ·  EV Bomb Test avoids blast  ·  Bell ⊕ ∈ {0, 1}"

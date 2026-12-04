@@ -892,7 +892,7 @@
 
         $("qc-blurb").innerHTML = isQ
             ? "Cantwell Quantum Chess (2019): 64-qubit occupancy superposition with <strong>√iSwap Split</strong>, Hermitian-conjugate <strong>Merge interference</strong>, and projective measurement."
-            : "Standard 8×8 Chess. Flip to <strong>Quantum Regime</strong> for Cantwell's 64-qubit superposition, Split/Merge unitaries, and Bell/Interference labs.";
+            : "Standard 8×8 FIDE Chess with full move legality, castling, en passant, promotion, check alerts, and checkmate.";
 
         $("qc-eq").textContent = isQ
             ? "U_split = (I⊗iSwap)(√iSwap⊗I)  ·  U_merge = U_split†  ·  No Check"
