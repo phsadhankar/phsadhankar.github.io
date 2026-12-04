@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quantum Tic-Tac-Toe — arXiv:1906.05836 §2.1</title>
+    <script src="../js/panels.js"></script>
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/quantum-game.css" />
+    <link rel="stylesheet" href="../css/quantum-ttt.css" />
+  </head>
+  <body>
+    <div class="info">
+      <h2>Quantum Tic-Tac-Toe</h2>
+      <p id="mode-blurb">
+        Standard 3×3 grid. Flip to <strong>Quantum Regime</strong> to place spooky
+        subscripted pairs X_k, O_k and trigger entanglement-cycle collapse (Goff 2006).
+      </p>
+      <div class="equation" id="mode-eq">
+        Classical: s_i ∈ {∅, X, O} · Deterministic turn placement
+      </div>
+      <div class="status" id="turn-status">Turn 1 · X to place</div>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label for="opp-sel">Opponent</label>
+        <select id="opp-sel">
+          <option value="ai">vs Tactical AI</option>
+          <option value="2p">2 Players (Local)</option>
+        </select>
+      </div>
+      <div class="control-group" id="collapse-rule-wrap" hidden>
+        <label for="collapse-sel">Collapse Law (§2.1 Refs [13, 23])</label>
+        <select id="collapse-sel">
+          <option value="goff">Goff (2006): Opponent Chooses</option>
+          <option value="nagy">Nagy (2012): Born Probability 50/50</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="new-btn">New Board</button>
+        <button type="button" id="swap-first-btn">Reset Scores</button>
+      </div>
+      <div class="status" id="score-box">
+        <strong>Score:</strong> X 0.0 · O 0.0<br />
+        <strong>State:</strong> Pure classical grid
+      </div>
+    </div>
+
+    <main class="game-shell">
+      <div class="q-flip-stage" id="ttt-stage">
+        <div class="ttt-board-card">
+          <div class="ttt-card-head">
+            <span class="ttt-badge" id="board-badge">CLASSICAL 3×3</span>
+            <span class="ttt-prompt" id="board-prompt">Select a square for X</span>
+          </div>
+          <div class="ttt-grid-wrap" id="ttt-wrap">
+            <svg class="ttt-arcs" id="ttt-arcs" viewBox="0 0 360 360" aria-hidden="true"></svg>
+            <div class="ttt-grid" id="ttt-grid" role="grid" aria-label="Tic-Tac-Toe board"></div>
+            <svg class="ttt-strike" id="ttt-strike" viewBox="0 0 360 360" aria-hidden="true"></svg>
+          </div>
+          <div class="collapse-banner" id="collapse-banner" hidden>
+            <span id="collapse-msg">Cycle Closed! Click either highlighted square to collapse.</span>
+            <div class="collapse-choices" id="collapse-choices"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="../js/qgame-fx.js"></script>
+    <script src="../js/quantum-ttt.js"></script>
+  </body>
+</html>

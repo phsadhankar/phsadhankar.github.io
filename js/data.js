@@ -574,5 +574,3 @@ window.TOOLBOX = [
         items: ["Program synthesis", "Formal methods", "Type systems", "Quantum circuits", "Compiler design", "Graph theory", "Linear algebra"],
     },
 ];
-
-window.GAMES = [];

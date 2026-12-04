@@ -507,8 +507,9 @@ html[data-realm="quantum"] .q-rules-modal {
 
 .q-rule-card {
   padding: 16px 18px;
-  border: 1.5px solid var(--ink);
-  background: rgba(255, 255, 255, 0.36);
+  border: 1.5px solid #14202b;
+  background: #eff4e6;
+  color: #14202b;
 }
 
 .q-rule-card.quantum-card {
@@ -525,8 +526,8 @@ html[data-realm="quantum"] .q-rules-modal {
   font: 700 9.5px/1 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  background: var(--ink);
-  color: var(--paper-hi);
+  background: #14202b;
+  color: #eff4e6;
 }
 
 .q-rule-card.quantum-card .card-tag {
