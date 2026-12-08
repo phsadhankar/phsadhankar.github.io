@@ -114,150 +114,656 @@
     let activeDocState = null;
 
     function getProjectDocMeta(p) {
-        if (p?.pdf) return { type: "pdf", meta: p.pdf };
-        if (p?.tex) return { type: "tex", meta: p.tex };
+        const pdf = p?.pdf || null;
+        const tex = p?.tex || null;
+        if (!pdf && !tex) return null;
+        return { pdf, tex, primary: pdf || tex };
+    }
+
+    function readBracedArg(str, idx) {
+        while (idx < str.length && /\s/.test(str[idx])) idx++;
+        if (str[idx] !== "{") return null;
+        let depth = 0;
+        const start = idx + 1;
+        for (let i = idx; i < str.length; i++) {
+            if (str[i] === "\\" && i + 1 < str.length) {
+                i++;
+                continue;
+            }
+            if (str[i] === "{") depth++;
+            else if (str[i] === "}") {
+                depth--;
+                if (depth === 0) return { value: str.slice(start, i), end: i + 1 };
+            }
+        }
         return null;
     }
 
-    function renderTexToHtml(tex) {
-        const cleanMath = (s) =>
-            s
-                .replace(/\\rightarrow/g, "→")
-                .replace(/\\in/g, "∈")
-                .replace(/\\ge/g, "≥")
-                .replace(/\\le/g, "≤")
-                .replace(/\$([^$]+)\$/g, "<code>$1</code>");
+    function replaceTexCmd1(str, cmdRegex, fn) {
+        let out = "";
+        let i = 0;
+        while (i < str.length) {
+            cmdRegex.lastIndex = i;
+            const m = cmdRegex.exec(str);
+            if (!m) {
+                out += str.slice(i);
+                break;
+            }
+            out += str.slice(i, m.index);
+            const arg = readBracedArg(str, m.index + m[0].length);
+            if (arg) {
+                out += fn(arg.value, m);
+                i = arg.end;
+            } else {
+                out += m[0];
+                i = m.index + m[0].length;
+            }
+        }
+        return out;
+    }
 
-        const formatInline = (raw) => {
-            let s = esc(raw);
-            s = s.replace(/\\textbf\{([^{}]+)\}/g, "<strong>$1</strong>");
-            s = s.replace(/\\(?:textit|emph)\{([^{}]+)\}/g, "<em>$1</em>");
-            s = s.replace(/\\texttt\{([^{}]+)\}/g, "<code>$1</code>");
-            s = cleanMath(s);
-            s = s.replace(/\\\\/g, "<br />");
-            return s;
-        };
+    function replaceTexCmd2(str, cmdRegex, fn) {
+        let out = "";
+        let i = 0;
+        while (i < str.length) {
+            cmdRegex.lastIndex = i;
+            const m = cmdRegex.exec(str);
+            if (!m) {
+                out += str.slice(i);
+                break;
+            }
+            out += str.slice(i, m.index);
+            const arg1 = readBracedArg(str, m.index + m[0].length);
+            if (!arg1) {
+                out += m[0];
+                i = m.index + m[0].length;
+                continue;
+            }
+            const arg2 = readBracedArg(str, arg1.end);
+            if (!arg2) {
+                out += m[0];
+                i = m.index + m[0].length;
+                continue;
+            }
+            out += fn(arg1.value, arg2.value);
+            i = arg2.end;
+        }
+        return out;
+    }
 
-        const bodyMatch = tex.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/);
-        let body = bodyMatch ? bodyMatch[1] : tex;
-        body = body.replace(/\\title\{[^{}]*\}/g, "").replace(/\\date\{[^{}]*\}/g, "").replace(/\\maketitle/g, "");
+    function decodeTexAccents(s) {
+        return s
+            .replace(/\\'a/g, "á").replace(/\\'e/g, "é").replace(/\\'i/g, "í").replace(/\\'o/g, "ó").replace(/\\'u/g, "ú")
+            .replace(/\\~n/g, "ñ").replace(/\\"a/g, "ä").replace(/\\"o/g, "ö").replace(/\\"u/g, "ü");
+    }
 
-        const blocks = [];
-        const lines = body.split(/\r?\n/);
-        let para = [];
-        let inList = false;
-        let inCenter = false;
+    function parseBibTex(bibText) {
+        const map = new Map();
+        if (!bibText) return map;
+        const entryRe = /@(\w+)\s*\{\s*([^,\s]+)\s*,/g;
+        let m;
+        let num = 0;
+        while ((m = entryRe.exec(bibText))) {
+            const key = m[2].trim();
+            let i = m.index + m[0].length;
+            let depth = 1;
+            while (i < bibText.length && depth > 0) {
+                if (bibText[i] === "{") depth++;
+                else if (bibText[i] === "}") depth--;
+                i++;
+            }
+            const body = bibText.slice(m.index + m[0].length, i - 1);
+            const fields = {};
+            const fieldRe = /(\w+)\s*=\s*/g;
+            let fm;
+            while ((fm = fieldRe.exec(body))) {
+                const fname = fm[1].toLowerCase();
+                let pos = fm.index + fm[0].length;
+                while (pos < body.length && /\s/.test(body[pos])) pos++;
+                let val = "";
+                if (body[pos] === "{") {
+                    const res = readBracedArg(body, pos);
+                    if (res) {
+                        val = res.value;
+                        fieldRe.lastIndex = res.end;
+                    }
+                } else if (body[pos] === '"') {
+                    const endQ = body.indexOf('"', pos + 1);
+                    if (endQ > pos) {
+                        val = body.slice(pos + 1, endQ);
+                        fieldRe.lastIndex = endQ + 1;
+                    }
+                } else {
+                    const comma = body.indexOf(",", pos);
+                    val = (comma > -1 ? body.slice(pos, comma) : body.slice(pos)).trim();
+                }
+                fields[fname] = decodeTexAccents(val.replace(/\s+/g, " ").replace(/[{}]/g, "").replace(/\\&/g, "&").trim());
+            }
+            num++;
+            const authorsRaw = (fields.author || "Unknown").split(/\s+and\s+/i);
+            const lastName = (a) => {
+                const clean = a.trim();
+                if (clean.includes(",")) return clean.split(",")[0].trim();
+                return clean.split(/\s+/).slice(-1)[0] || clean;
+            };
+            const firstLast = lastName(authorsRaw[0] || "Unknown");
+            const shortAuth =
+                authorsRaw.length > 2
+                    ? `${firstLast} et al.`
+                    : authorsRaw.length === 2
+                      ? `${firstLast} & ${lastName(authorsRaw[1])}`
+                      : firstLast;
+            const venue = fields.booktitle || fields.journal || fields.publisher || "";
+            const yr = fields.year || "";
+            const formatted = `${esc(fields.author || "Unknown")} (${esc(yr)}). ${esc(fields.title || key)}.${venue ? ` <em>${esc(venue)}</em>.` : ""}`;
+            map.set(key, { num, shortAuth, year: yr, html: formatted });
+        }
+        return map;
+    }
+    function formatMathHtml(raw) {
+        let s = raw.trim();
+        s = s.replace(/\\label\{[^{}]*\}/g, "");
+        s = s.replace(/\\U(?![a-zA-Z])/g, "\\mathcal{U}");
+        s = s.replace(/\\CNOT(?![a-zA-Z])/g, "\\mathrm{CNOT}");
+        s = s.replace(/\\Tr(?![a-zA-Z])/g, "\\mathrm{Tr}");
 
-        const flushPara = () => {
-            if (!para.length) return;
-            const joined = para.join(" ").trim();
-            if (joined) blocks.push(`<p>${formatInline(joined)}</p>`);
-            para = [];
-        };
-
-        lines.forEach((line) => {
-            const t = line.trim();
-            const sec = t.match(/^\\section\*?\{(.+)\}$/);
-            const sub = t.match(/^\\subsection\*?\{(.+)\}$/);
-            if (sec) {
-                flushPara();
-                blocks.push(`<h3>${formatInline(sec[1])}</h3>`);
-                return;
-            }
-            if (sub) {
-                flushPara();
-                blocks.push(`<h4>${formatInline(sub[1])}</h4>`);
-                return;
-            }
-            if (t === "\\begin{itemize}") {
-                flushPara();
-                inList = true;
-                blocks.push("<ul>");
-                return;
-            }
-            if (t === "\\end{itemize}") {
-                flushPara();
-                inList = false;
-                blocks.push("</ul>");
-                return;
-            }
-            if (inList && t.startsWith("\\item")) {
-                blocks.push(`<li>${formatInline(t.replace(/^\\item\s*/, ""))}</li>`);
-                return;
-            }
-            if (t === "\\begin{center}") {
-                flushPara();
-                inCenter = true;
-                blocks.push('<div class="doc-tex-center">');
-                return;
-            }
-            if (t === "\\end{center}") {
-                flushPara();
-                inCenter = false;
-                blocks.push("</div>");
-                return;
-            }
-            if (inCenter) {
-                if (t) blocks.push(`<span>${formatInline(t)}</span>`);
-                return;
-            }
-            if (!t) {
-                flushPara();
-                return;
-            }
-            para.push(t);
+        s = s.replace(/\\begin\{cases\}([\s\S]*?)\\end\{cases\}/g, (_, inner) => {
+            const rows = inner
+                .split(/\\\\/)
+                .map((r) => r.trim())
+                .filter(Boolean)
+                .map((row) => {
+                    const parts = row.split("&").map((p) => formatMathHtml(p.trim()));
+                    return `<span class="doc-cases-row"><span>${parts[0] || ""}</span>${parts[1] ? `<span class="doc-cases-cond">${parts[1]}</span>` : ""}</span>`;
+                });
+            return `<span class="doc-cases">${rows.join("")}</span>`;
         });
-        flushPara();
-        return blocks.join("\n");
+
+        const tokens = [];
+        const hold = (html) => {
+            const id = `@@MT${tokens.length}@@`;
+            tokens.push(html);
+            return id;
+        };
+
+        for (let pass = 0; pass < 2; pass++) {
+            s = replaceTexCmd2(s, /\\frac/g, (a, b) =>
+                hold(`<span class="doc-frac"><span class="doc-frac-num">${formatMathHtml(a)}</span><span class="doc-frac-den">${formatMathHtml(b)}</span></span>`)
+            );
+        }
+
+        s = replaceTexCmd1(s, /\\sqrt/g, (a) => `√(${formatMathHtml(a)})`);
+        s = replaceTexCmd1(s, /\\ket/g, (a) => `|${formatMathHtml(a)}⟩`);
+        s = replaceTexCmd1(s, /\\bra/g, (a) => `⟨${formatMathHtml(a)}|`);
+        s = replaceTexCmd1(s, /\\mathrm/g, (a) => hold(`<span class="doc-math-rm">${esc(a)}</span>`));
+        s = replaceTexCmd1(s, /\\text/g, (a) => hold(`<span class="doc-math-rm">${esc(a)}</span>`));
+        s = replaceTexCmd1(s, /\\mathbf/g, (a) => hold(`<strong>${esc(a)}</strong>`));
+        s = replaceTexCmd1(s, /\\mathcal/g, (a) => {
+            const cal = { U: "𝒰", G: "𝒢", M: "ℳ", P: "𝒫" };
+            return [...a].map((c) => cal[c] || c).join("");
+        });
+        s = replaceTexCmd1(s, /\\mathbb/g, (a) => {
+            const bb = { C: "ℂ", I: "𝕀", R: "ℝ", N: "ℕ", Z: "ℤ" };
+            return [...a].map((c) => bb[c] || c).join("");
+        });
+
+        const syms = [
+            [/\\left\s*\|/g, "|"], [/\\right\s*\|/g, "|"],
+            [/\\left\s*\\lfloor/g, "⌊"], [/\\right\s*\\rceil/g, "⌉"],
+            [/\\left\s*\(/g, "("], [/\\right\s*\)/g, ")"],
+            [/\\left\s*\[/g, "["], [/\\right\s*\]/g, "]"],
+            [/\\left\s*\\\{/g, "{"], [/\\right\s*\\\}/g, "}"],
+            [/\\\{/g, "{"], [/\\\}/g, "}"],
+            [/\\quad/g, "  "], [/\\qquad/g, "    "], [/\\,/g, " "], [/\\;/g, " "], [/\\!/g, ""],
+            [/\\dagger/g, "†"], [/\\otimes/g, "⊗"], [/\\oplus/g, "⊕"],
+            [/\\land/g, "∧"], [/\\lor/g, "∨"], [/\\neg/g, "¬"], [/\\sim/g, "∼"],
+            [/\\approx/g, "≈"], [/\\equiv/g, "≡"], [/\\propto/g, "∝"],
+            [/\\implies/g, "⇒"], [/\\Longrightarrow/g, "⟹"], [/\\mapsto/g, "↦"],
+            [/\\rightarrow|\\to(?![a-zA-Z])/g, "→"], [/\\gets(?![a-zA-Z])/g, "←"],
+            [/\\cdots/g, "⋯"], [/\\dots|\\ldots/g, "…"], [/\\cdot/g, "·"], [/\\times/g, "×"],
+            [/\\sum(?![a-zA-Z])/g, "∑"], [/\\prod(?![a-zA-Z])/g, "∏"],
+            [/\\in(?![a-zA-Z])/g, "∈"], [/\\notin(?![a-zA-Z])/g, "∉"], [/\\cup(?![a-zA-Z])/g, "∪"], [/\\emptyset/g, "∅"],
+            [/\\le(?![a-zA-Z])/g, "≤"], [/\\ge(?![a-zA-Z])/g, "≥"],
+            [/\\ll(?![a-zA-Z])/g, "≪"], [/\\gg(?![a-zA-Z])/g, "≫"],
+            [/\\lfloor/g, "⌊"], [/\\rceil/g, "⌉"],
+            [/\\arg(?![a-zA-Z])/g, "arg"], [/\\max(?![a-zA-Z])/g, "max"], [/\\min(?![a-zA-Z])/g, "min"],
+            [/\\alpha/g, "α"], [/\\beta/g, "β"], [/\\gamma/g, "γ"], [/\\delta/g, "δ"], [/\\Delta/g, "Δ"],
+            [/\\epsilon|\\varepsilon/g, "ε"], [/\\theta/g, "θ"], [/\\lambda/g, "λ"], [/\\mu/g, "μ"],
+            [/\\pi/g, "π"], [/\\sigma/g, "σ"], [/\\phi/g, "φ"], [/\\psi/g, "ψ"], [/\\omega/g, "ω"], [/\\ell/g, "ℓ"],
+            [/\\&/g, "&"]
+        ];
+        for (const [re, val] of syms) s = s.replace(re, val);
+
+        s = s.replace(/\\_/g, "_").replace(/~/g, " ");
+        s = s.replace(/\^\{([^{}]+)\}/g, (_, g) => hold(`<sup>${esc(g)}</sup>`));
+        s = s.replace(/\^([A-Za-z0-9†′*])/g, (_, g) => hold(`<sup>${esc(g)}</sup>`));
+        s = s.replace(/_\{([^{}]+)\}/g, (_, g) => hold(`<sub>${esc(g)}</sub>`));
+        s = s.replace(/_([A-Za-z0-9])/g, (_, g) => hold(`<sub>${esc(g)}</sub>`));
+
+        s = esc(s);
+        s = s.replace(/@@MT(\d+)@@/g, (_, idx) => tokens[Number(idx)]);
+        return s;
     }
 
-    function syncDocTabs(mode, docType) {
-        const isAbs = mode === "abs";
-        docTabAbs.setAttribute("aria-selected", String(isAbs));
-        docTabReader.setAttribute("aria-selected", String(!isAbs));
-        docTabReader.textContent = docType === "pdf" ? "PDF" : "Proposal (TeX)";
-    }
+    function renderTexToHtml(tex, opts = {}) {
+        const assetBaseUrl = opts.assetBaseUrl || "";
+        const bibMap = parseBibTex(opts.bibText || "");
+        const theBibMap = new Map();
 
-    async function fetchDocPayload(doc) {
-        const { type, meta } = doc;
-        if (docCache.has(meta.rawUrl)) return docCache.get(meta.rawUrl);
-        if (docInFlight.has(meta.rawUrl)) return docInFlight.get(meta.rawUrl);
+        const cleanLines = tex.split(/\r?\n/).map((line) => line.replace(/(^|[^\\])%.*$/, "$1"));
+        const raw = cleanLines.join("\n");
+        const bodyMatch = raw.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/);
+        let body = bodyMatch ? bodyMatch[1] : raw;
+
+        body = body.replace(/\\begin\{thebibliography\}\{[^{}]*\}([\s\S]*?)\\end\{thebibliography\}/g, (_, bibInner) => {
+            const items = bibInner.split(/\\bibitem\s*(?:\[[^\]]*\])?\s*/).slice(1);
+            items.forEach((chunk, i) => {
+                const arg = readBracedArg(chunk, 0);
+                if (!arg) return;
+                const key = arg.value.trim();
+                const rest = chunk.slice(arg.end).trim();
+                theBibMap.set(key, { num: i + 1, raw: rest });
+            });
+            return "\n@@BIBLIOGRAPHY_THEBIB@@\n";
+        });
+
+        body = body
+            .replace(/\\begin\{abstract\}[\s\S]*?\\end\{abstract\}/g, "")
+            .replace(/\\maketitle/g, "")
+            .replace(/\\tableofcontents/g, "")
+            .replace(/\\newpage/g, "")
+            .replace(/\\clearpage/g, "")
+            .replace(/\\draftpage/g, "")
+            .replace(/\\draftspace\{[^{}]*\}/g, "")
+            .replace(/\\title\{[^{}]*\}/g, "")
+            .replace(/\\date\{[^{}]*\}/g, "")
+            .replace(/\\bibliographystyle\{[^{}]*\}/g, "")
+            .replace(/\\bibliography\{[^{}]*\}/g, "\n@@BIBLIOGRAPHY_BIB@@\n");
+
+        const labels = new Map();
+        let secNo = 0;
+        let subNo = 0;
+        let eqNo = 0;
+        let figNo = 0;
+        let tabNo = 0;
+        let algNo = 0;
+        const toc = [];
+
+        function formatInline(text, sharedHeld = null) {
+            let s = sharedHeld ? text : decodeTexAccents(text);
+            const isRoot = !sharedHeld;
+            const held = sharedHeld || [];
+            const hold = (html) => {
+                const id = `@@IL${held.length}@@`;
+                held.push(html);
+                return id;
+            };
+
+            if (isRoot) {
+                s = s.replace(/\\U(?![a-zA-Z])/g, "$\\mathcal{U}$");
+                s = s.replace(/\\CNOT(?![a-zA-Z])/g, "CNOT");
+                s = s.replace(/\\Tr(?![a-zA-Z])/g, "Tr");
+                s = s.replace(/(?<!\\)\$([^$\n]+?)(?<!\\)\$/g, (_, m) => hold(`<span class="doc-math">${formatMathHtml(m)}</span>`));
+            }
+
+            s = replaceTexCmd1(s, /\\citet/g, (keys) =>
+                keys
+                    .split(",")
+                    .map((k) => k.trim())
+                    .map((k) => {
+                        const b = bibMap.get(k) || theBibMap.get(k);
+                        if (b && b.shortAuth) {
+                            return hold(`<button type="button" class="doc-cite" data-doc-jump="ref-${esc(k)}">${esc(b.shortAuth)} [${b.num}]</button>`);
+                        }
+                        if (b) return hold(`<button type="button" class="doc-cite" data-doc-jump="ref-${esc(k)}">[${b.num}]</button>`);
+                        return `[${esc(k)}]`;
+                    })
+                    .join(", ")
+            );
+            s = replaceTexCmd1(s, /\\citeauthor/g, (keys) => {
+                const k = keys.split(",")[0].trim();
+                const b = bibMap.get(k);
+                return b && b.shortAuth ? esc(b.shortAuth) : esc(k);
+            });
+            s = replaceTexCmd1(s, /\\cite/g, (keys) => {
+                const nums = keys.split(",").map((k) => {
+                    const kk = k.trim();
+                    const b = bibMap.get(kk) || theBibMap.get(kk);
+                    return b ? `<button type="button" class="doc-cite" data-doc-jump="ref-${esc(kk)}">${b.num}</button>` : esc(kk);
+                });
+                return hold(`[${nums.join(", ")}]`);
+            });
+
+            s = replaceTexCmd1(s, /\\eqref/g, (k) => `(@@REF:${k.trim()}@@)`);
+            s = replaceTexCmd1(s, /\\ref/g, (k) => `@@REF:${k.trim()}@@`);
+            s = replaceTexCmd1(s, /\\url/g, (u) => {
+                const clean = u.replace(/^\[|\]$/g, "").trim();
+                return hold(`<a href="${esc(clean)}" target="_blank" rel="noopener">${esc(clean)}</a>`);
+            });
+
+            s = replaceTexCmd1(s, /\\placeholder/g, (a) => hold(`<em class="doc-placeholder">[${esc(formatInline(a, held)).replace(/@@IL(\d+)@@/g, (_, idx) => held[Number(idx)])}]</em>`));
+            s = replaceTexCmd1(s, /\\textbf/g, (a) => hold(`<strong>${esc(formatInline(a, held)).replace(/@@IL(\d+)@@/g, (_, idx) => held[Number(idx)])}</strong>`));
+            s = replaceTexCmd1(s, /\\(?:textit|emph)/g, (a) => hold(`<em>${esc(formatInline(a, held)).replace(/@@IL(\d+)@@/g, (_, idx) => held[Number(idx)])}</em>`));
+            s = replaceTexCmd1(s, /\\texttt/g, (a) => hold(`<code>${esc(a)}</code>`));
+            s = replaceTexCmd1(s, /\\text/g, (a) => esc(a));
+
+            s = s.replace(/``/g, "“").replace(/''/g, "”").replace(/---/g, "—").replace(/--/g, "–");
+            s = s.replace(/\\\\/g, () => hold("<br />"));
+            s = s.replace(/\\([%$&_#])/g, "$1").replace(/\\\s+/g, " ").replace(/~/g, " ");
+
+            if (!isRoot) return s;
+            s = esc(s);
+            s = s.replace(/@@IL(\d+)@@/g, (_, idx) => held[Number(idx)]);
+            return s;
+        }
+
+        const blockTokens = [];
+        const holdBlock = (html) => {
+            const id = `\n@@BLK${blockTokens.length}@@\n`;
+            blockTokens.push(html);
+            return id;
+        };
+
+        body = body.replace(/\\begin\{verbatim\}([\s\S]*?)\\end\{verbatim\}/g, (_, inner) =>
+            holdBlock(`<pre class="doc-tex-pre"><code>${esc(inner.replace(/^\r?\n|\r?\n$/g, ""))}</code></pre>`)
+        );
+
+        body = body.replace(/\\begin\{algorithm\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{algorithm\}/g, (_, inner) => {
+            algNo++;
+            const lblM = inner.match(/\\label\{([^{}]+)\}/);
+            if (lblM) labels.set(lblM[1], String(algNo));
+            let cap = "";
+            const capIdx = inner.indexOf("\\caption");
+            if (capIdx >= 0) {
+                const arg = readBracedArg(inner, capIdx + 8);
+                if (arg) cap = formatInline(arg.value);
+            }
+            const algoBodyM = inner.match(/\\begin\{algorithmic\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{algorithmic\}/);
+            const lines = (algoBodyM ? algoBodyM[1] : inner).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+            let indent = 0;
+            const renderedLines = lines.map((line) => {
+                if (/^\\End(?:For|If|While)/.test(line)) {
+                    indent = Math.max(0, indent - 1);
+                    const word = line.replace(/^\\End/, "end ").toLowerCase();
+                    return `<li style="padding-left:${indent * 18}px"><span class="doc-algo-kw">${word}</span></li>`;
+                }
+                const pad = indent;
+                let html = line
+                    .replace(/^\\Require\s*/, "<strong>Require:</strong> ")
+                    .replace(/^\\Ensure\s*/, "<strong>Ensure:</strong> ")
+                    .replace(/^\\State\s*/, "")
+                    .replace(/^\\Return\s*/, '<span class="doc-algo-kw">return</span> ');
+                html = replaceTexCmd1(html, /\\For/g, (a) => {
+                    indent++;
+                    return `<span class="doc-algo-kw">for</span> ${a} <span class="doc-algo-kw">do</span>`;
+                });
+                html = replaceTexCmd1(html, /\\If/g, (a) => {
+                    indent++;
+                    return `<span class="doc-algo-kw">if</span> ${a} <span class="doc-algo-kw">then</span>`;
+                });
+                html = replaceTexCmd1(html, /\\Comment/g, (a) => `<span class="doc-algo-comment">// ${a}</span>`);
+                html = html.replace(/(?<!\\)\$([^$]+)(?<!\\)\$/g, (_, m) => `<span class="doc-math">${formatMathHtml(m)}</span>`);
+                html = replaceTexCmd1(html, /\\textbf/g, (a) => `<strong>${a}</strong>`);
+                html = replaceTexCmd1(html, /\\mathrm/g, (a) => a);
+                return `<li style="padding-left:${pad * 18}px">${html}</li>`;
+            });
+            return holdBlock(`<figure class="doc-tex-algo" id="alg-${algNo}"><figcaption>Algorithm ${algNo}: ${cap}</figcaption><ol class="doc-algo-lines">${renderedLines.join("")}</ol></figure>`);
+        });
+
+        body = body.replace(/\\begin\{table\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{table\}/g, (_, inner) => {
+            tabNo++;
+            const lblM = inner.match(/\\label\{([^{}]+)\}/);
+            if (lblM) labels.set(lblM[1], String(tabNo));
+            let cap = "";
+            const capIdx = inner.indexOf("\\caption");
+            if (capIdx >= 0) {
+                const arg = readBracedArg(inner, capIdx + 8);
+                if (arg) cap = formatInline(arg.value);
+            }
+            const tabM = inner.match(/\\begin\{tabular\}([\s\S]*?)\\end\{tabular\}/);
+            if (!tabM) return "";
+            let tabContent = tabM[1];
+            const colSpec = readBracedArg(tabContent, 0);
+            if (colSpec) tabContent = tabContent.slice(colSpec.end);
+            tabContent = tabContent.replace(/\\toprule|\\midrule|\\bottomrule|\\hline/g, "\n");
+            const rows = tabContent.split(/\\\\/).map((r) => r.replace(/\s+/g, " ").trim()).filter(Boolean);
+            const thead = rows.length ? `<thead><tr>${rows[0].split("&").map((c) => `<th>${formatInline(c.trim())}</th>`).join("")}</tr></thead>` : "";
+            const tbody = rows.length > 1 ? `<tbody>${rows.slice(1).map((r) => `<tr>${r.split("&").map((c) => `<td>${formatInline(c.trim())}</td>`).join("")}</tr>`).join("")}</tbody>` : "";
+            return holdBlock(`<figure class="doc-tex-table-wrap" id="tab-${tabNo}"><div class="doc-tex-table-scroll"><table class="doc-tex-table">${thead}${tbody}</table></div>${cap ? `<figcaption>Table ${tabNo}: ${cap}</figcaption>` : ""}</figure>`);
+        });
+
+        body = body.replace(/\\begin\{(teaserfigure|figure)\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{\1\}/g, (_, kind, inner) => {
+            figNo++;
+            const lblM = inner.match(/\\label\{([^{}]+)\}/);
+            if (lblM) labels.set(lblM[1], String(figNo));
+            let cap = "";
+            const capIdx = inner.indexOf("\\caption");
+            if (capIdx >= 0) {
+                const arg = readBracedArg(inner, capIdx + 8);
+                if (arg) cap = formatInline(arg.value);
+            }
+            const imgM = inner.match(/\\includegraphics(?:\[[^\]]*\])?\{([^{}]+)\}/);
+            let visual = "";
+            if (imgM) {
+                const src = assetBaseUrl + imgM[1].trim();
+                visual = `<img class="doc-tex-img" src="${esc(src)}" alt="${esc(cap.replace(/<[^>]+>/g, ""))}" />`;
+            } else if (inner.includes("\\begin{tikzpicture}")) {
+                const nodes = [];
+                const nRe = /\\node\[[^\]]*\]\s*\([^)]+\)\s*\{([\s\S]*?)\};/g;
+                let nm;
+                while ((nm = nRe.exec(inner))) {
+                    nodes.push(formatInline(nm[1].replace(/\\\\/g, " · ")));
+                }
+                visual = `<div class="doc-tex-flow">${nodes.map((n) => `<span class="doc-tex-flow-node">${n}</span>`).join('<span class="doc-tex-flow-arr">→</span>')}</div>`;
+            } else if (inner.includes("\\begin{quantikz}")) {
+                visual = '<div class="doc-tex-circuit"><code>q₀: ─●─[H]─●─[H]─●─  ⟹  ─●─⊕─●─<br />q₁: ─⊕─[H]─⊕─[H]─⊕─     ─⊕─●─⊕─</code></div>';
+            }
+            return holdBlock(`<figure class="doc-tex-figure" id="fig-${figNo}">${visual}${cap ? `<figcaption>Figure ${figNo}: ${cap}</figcaption>` : ""}</figure>`);
+        });
+
+        body = body.replace(/\\begin\{quantikz\}[\s\S]*?\\end\{quantikz\}/g, () =>
+            holdBlock('<div class="doc-tex-circuit"><code>q₀: ─●─⊕─●─<br />q₁: ─⊕─●─⊕─</code></div>')
+        );
+
+        body = body.replace(/\\begin\{equation\*?\}([\s\S]*?)\\end\{equation\*?\}/g, (_, inner) => {
+            eqNo++;
+            const lblM = inner.match(/\\label\{([^{}]+)\}/);
+            if (lblM) labels.set(lblM[1], String(eqNo));
+            return holdBlock(`<div class="doc-tex-eq" id="eq-${eqNo}"><span class="doc-tex-eq-body">${formatMathHtml(inner)}</span><span class="doc-tex-eqno">(${eqNo})</span></div>`);
+        });
+
+        const renderListBlock = (tag, inner) => {
+            const parts = inner.split(/\\(?:sub)?item\b(?:\[[^\]]*\])?\s*/);
+            const items = parts.slice(1).map((chunk) => {
+                let itemHtml = chunk.trim();
+                const blocksInItem = [];
+                itemHtml = itemHtml.replace(/@@BLK(\d+)@@/g, (_, idx) => {
+                    const tok = `@@IBLK${blocksInItem.length}@@`;
+                    blocksInItem.push(blockTokens[Number(idx)]);
+                    return tok;
+                });
+                itemHtml = formatInline(itemHtml);
+                itemHtml = itemHtml.replace(/@@IBLK(\d+)@@/g, (_, idx) => blocksInItem[Number(idx)]);
+                return `<li>${itemHtml}</li>`;
+            });
+            return holdBlock(`<${tag} class="doc-tex-list">${items.join("")}</${tag}>`);
+        };
+        body = body.replace(/\\begin\{enumerate\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{enumerate\}/g, (_, inner) => renderListBlock("ol", inner));
+        body = body.replace(/\\begin\{itemize\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{itemize\}/g, (_, inner) => renderListBlock("ul", inner));
+
+        body = body.replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, (_, inner) => {
+            const trimmed = inner.trim();
+            if (/^@@BLK\d+@@$/.test(trimmed)) return trimmed;
+            const lines = trimmed.split(/\r?\n/).map((l) => formatInline(l.trim())).filter(Boolean);
+            return holdBlock(`<div class="doc-tex-center">${lines.join(" ")}</div>`);
+        });
+
+        const outBlocks = [];
+        const rawParagraphs = body.split(/\n\s*\n+/);
+        for (let p of rawParagraphs) {
+            p = p.trim();
+            if (!p) continue;
+            const lines = p.split(/\r?\n/);
+            let buf = [];
+            const flushBuf = () => {
+                if (!buf.length) return;
+                const txt = buf.join(" ").trim();
+                buf = [];
+                if (!txt) return;
+                if (/^@@BLK\d+@@$/.test(txt)) {
+                    outBlocks.push(blockTokens[Number(txt.match(/^@@BLK(\d+)@@$/)[1])]);
+                } else if (txt === "@@BIBLIOGRAPHY_THEBIB@@") {
+                    if (theBibMap.size) {
+                        const refs = [...theBibMap.entries()].map(([k, v]) => `<li id="ref-${esc(k)}">${formatInline(v.raw)}</li>`);
+                        outBlocks.push(`<h3 class="doc-tex-h3" id="sec-refs">References</h3><ol class="doc-tex-refs">${refs.join("")}</ol>`);
+                        toc.push({ id: "sec-refs", label: "References" });
+                    }
+                } else if (txt === "@@BIBLIOGRAPHY_BIB@@") {
+                    if (bibMap.size) {
+                        const refs = [...bibMap.entries()].map(([k, v]) => `<li id="ref-${esc(k)}">${v.html}</li>`);
+                        outBlocks.push(`<h3 class="doc-tex-h3" id="sec-refs">References</h3><ol class="doc-tex-refs">${refs.join("")}</ol>`);
+                        toc.push({ id: "sec-refs", label: "References" });
+                    }
+                } else {
+                    outBlocks.push(`<p>${formatInline(txt)}</p>`);
+                }
+            };
+
+            for (const line of lines) {
+                const t = line.trim();
+                if (/^@@BLK\d+@@$/.test(t) || t === "@@BIBLIOGRAPHY_THEBIB@@" || t === "@@BIBLIOGRAPHY_BIB@@") {
+                    flushBuf();
+                    buf.push(t);
+                    flushBuf();
+                    continue;
+                }
+                const secM = t.match(/^\\section(\*)?/);
+                if (secM) {
+                    const arg = readBracedArg(t, secM[0].length);
+                    if (arg) {
+                        flushBuf();
+                        const starred = Boolean(secM[1]);
+                        let labelText = formatInline(arg.value);
+                        if (!starred) {
+                            secNo++;
+                            subNo = 0;
+                            labelText = `${secNo}. ${labelText}`;
+                        }
+                        const id = `sec-${toc.length + 1}`;
+                        toc.push({ id, label: labelText.replace(/<[^>]+>/g, "") });
+                        outBlocks.push(`<h3 class="doc-tex-h3" id="${id}">${labelText}</h3>`);
+                        continue;
+                    }
+                }
+                const subM = t.match(/^\\subsection(\*)?/);
+                if (subM) {
+                    const arg = readBracedArg(t, subM[0].length);
+                    if (arg) {
+                        flushBuf();
+                        const starred = Boolean(subM[1]);
+                        let labelText = formatInline(arg.value);
+                        if (!starred && secNo > 0) {
+                            subNo++;
+                            labelText = `${secNo}.${subNo} ${labelText}`;
+                        }
+                        outBlocks.push(`<h4 class="doc-tex-h4">${labelText}</h4>`);
+                        continue;
+                    }
+                }
+                const paraM = t.match(/^\\paragraph/);
+                if (paraM) {
+                    const arg = readBracedArg(t, paraM[0].length);
+                    if (arg) {
+                        flushBuf();
+                        outBlocks.push(`<h5 class="doc-tex-h5">${formatInline(arg.value)}</h5>`);
+                        continue;
+                    }
+                }
+                if (/^\\label\{[^{}]+\}$/.test(t)) {
+                    const key = t.slice(7, -1);
+                    if (secNo > 0) labels.set(key, String(secNo));
+                    continue;
+                }
+                buf.push(t);
+            }
+            flushBuf();
+        }
+
+        let html = outBlocks.join("\n");
+        html = html.replace(/@@REF:([^@]+)@@/g, (_, k) => labels.get(k) || k);
+        html = html.replace(/@@BLK(\d+)@@/g, (_, idx) => blockTokens[Number(idx)]);
+        return { html, toc };
+    }
+    async function fetchPdfBlobUrl(pdfMeta) {
+        const key = "pdf:" + pdfMeta.rawUrl;
+        if (docCache.has(key)) return docCache.get(key);
+        if (docInFlight.has(key)) return docInFlight.get(key);
 
         const promise = (async () => {
-            const res = await fetch(meta.rawUrl);
+            const res = await fetch(pdfMeta.rawUrl);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            let payload;
-            if (type === "pdf") {
-                const buf = await res.arrayBuffer();
-                const blob = new Blob([buf], { type: "application/pdf" });
-                payload = URL.createObjectURL(blob);
-            } else {
-                const tex = await res.text();
-                payload = renderTexToHtml(tex);
-            }
-            docCache.set(meta.rawUrl, payload);
-            docInFlight.delete(meta.rawUrl);
-            return payload;
+            const buf = await res.arrayBuffer();
+            const blob = new Blob([buf], { type: "application/pdf" });
+            const blobUrl = URL.createObjectURL(blob);
+            docCache.set(key, blobUrl);
+            docInFlight.delete(key);
+            return blobUrl;
         })().catch((err) => {
-            docInFlight.delete(meta.rawUrl);
+            docInFlight.delete(key);
             throw err;
         });
 
-        docInFlight.set(meta.rawUrl, promise);
+        docInFlight.set(key, promise);
         return promise;
     }
 
-    function mountInlinePaper(stageEl, p, doc, payload) {
-        const { type, meta } = doc;
-        if (type === "pdf") {
-            stageEl.innerHTML = `<iframe class="doc-pdf-frame doc-pdf-frame--inline" src="${payload}#view=FitH" title="${esc(meta.paperTitle || p.title)}"></iframe>`;
+    async function fetchTexArticle(texMeta) {
+        const key = "tex:" + texMeta.rawUrl;
+        if (docCache.has(key)) return docCache.get(key);
+        if (docInFlight.has(key)) return docInFlight.get(key);
+
+        const promise = (async () => {
+            const [texRes, bibText] = await Promise.all([
+                fetch(texMeta.rawUrl),
+                texMeta.bibRawUrl
+                    ? fetch(texMeta.bibRawUrl)
+                          .then((r) => (r.ok ? r.text() : ""))
+                          .catch(() => "")
+                    : Promise.resolve(""),
+            ]);
+            if (!texRes.ok) throw new Error(`HTTP ${texRes.status}`);
+            const tex = await texRes.text();
+            const parsed = renderTexToHtml(tex, {
+                bibText,
+                assetBaseUrl: texMeta.assetBaseUrl || "",
+            });
+            docCache.set(key, parsed);
+            docInFlight.delete(key);
+            return parsed;
+        })().catch((err) => {
+            docInFlight.delete(key);
+            throw err;
+        });
+
+        docInFlight.set(key, promise);
+        return promise;
+    }
+
+    function syncDocTabs(mode, doc) {
+        const isAbs = mode === "abs";
+        docTabAbs.setAttribute("aria-selected", String(isAbs));
+        docTabReader.setAttribute("aria-selected", String(!isAbs));
+        if (doc.pdf) {
+            docTabReader.hidden = false;
+            docTabReader.textContent = "PDF";
         } else {
-            stageEl.innerHTML = `<div class="doc-tex-wrap doc-tex-wrap--inline"><div class="doc-tex-note">Rendered live from <code>${esc(meta.path)}</code> in <a href="${esc(meta.repoFileUrl)}" target="_blank" rel="noopener">GitHub repository ↗</a></div><article class="doc-tex-article">${payload}</article></div>`;
+            docTabReader.hidden = true;
         }
     }
 
     async function renderDocAbs(p, doc) {
-        const { type, meta } = doc;
+        const meta = doc.tex || doc.primary;
+        const pdfMeta = doc.pdf;
         const subjects = (p.tags || []).join("; ");
         const reqKey = `${activeDocState.projIdx}:abs`;
 
@@ -269,100 +775,103 @@
               <h2 class="doc-arxiv-title">${esc(meta.paperTitle || p.title)}</h2>
               <p class="doc-arxiv-authors">${esc(meta.authors || "Pruthviraj Sadhankar")}</p>
               ${meta.affiliation ? `<p class="doc-arxiv-affil">${esc(meta.affiliation)}</p>` : ""}
-              <p class="doc-arxiv-date">Date: ${esc(meta.date || p.when)} · Source: <code>${esc(meta.path)}</code></p>
+              <p class="doc-arxiv-date">Date: ${esc(meta.date || p.when)} · Text Source: <code>${esc(meta.path)}</code></p>
               <blockquote class="doc-arxiv-abstract">
                 <strong>Abstract:</strong> ${esc(meta.abstract || p.points.join(" "))}
               </blockquote>
               ${subjects ? `<p class="doc-arxiv-subjects"><strong>Subjects:</strong> ${esc(subjects)}</p>` : ""}
+              <div class="doc-abs-toc" id="doc-abs-toc" hidden></div>
             </div>
             <aside class="doc-abs-side">
               <div class="doc-access-box">
                 <div class="doc-access-head">Access Paper</div>
-                <button type="button" class="doc-access-primary" id="doc-abs-jump-paper">
-                  ${type === "pdf" ? "Read Full Paper Below ↓" : "Read Full Proposal Below ↓"}
-                </button>
-                <button type="button" class="doc-access-secondary" id="doc-abs-open-reader">
-                  ${type === "pdf" ? "Full-Screen PDF View →" : "Full-Screen TeX View →"}
-                </button>
-                <a href="${esc(meta.repoFileUrl || p.url)}" target="_blank" rel="noopener">View File on GitHub ↗</a>
-                ${type === "pdf" ? `<a href="${esc(meta.rawUrl)}" target="_blank" rel="noopener" download>Download Raw PDF ↗</a>` : ""}
+                ${pdfMeta ? '<button type="button" class="doc-access-primary" id="doc-abs-open-pdf">Open PDF Form →</button>' : ""}
+                <a href="${esc(meta.repoFileUrl || p.url)}" target="_blank" rel="noopener">View TeX Source on GitHub ↗</a>
+                ${pdfMeta ? `<a href="${esc(pdfMeta.repoFileUrl)}" target="_blank" rel="noopener">View PDF on GitHub ↗</a>` : ""}
+                ${pdfMeta ? `<a href="${esc(pdfMeta.rawUrl)}" target="_blank" rel="noopener" download>Download Raw PDF ↗</a>` : ""}
                 <a href="${esc(p.url)}" target="_blank" rel="noopener">Project Repository ↗</a>
               </div>
               <div class="doc-access-meta">
-                <span>Repository Path</span>
+                <span>Text / TeX Source</span>
                 <code>${esc(meta.path)}</code>
               </div>
             </aside>
           </div>
-          <section class="doc-abs-paper" id="doc-abs-paper" aria-label="Full paper document">
+          <section class="doc-abs-paper" id="doc-abs-paper" aria-label="Full paper text">
             <div class="doc-abs-paper-head">
-              <span class="doc-abs-paper-tag">${type === "pdf" ? "Full Paper · PDF" : "Full Proposal · TeX"}</span>
-              <span class="doc-abs-paper-path"><code>${esc(meta.path)}</code></span>
-              <button type="button" class="doc-abs-focus-btn" id="doc-abs-focus-btn">Focus Full-Screen ↗</button>
+              <span class="doc-abs-paper-tag">Full Paper · Text</span>
+              <span class="doc-abs-paper-path">Rendered from <code>${esc(meta.path)}</code></span>
+              ${pdfMeta ? '<button type="button" class="doc-abs-focus-btn" id="doc-abs-focus-pdf">View in PDF Form →</button>' : ""}
             </div>
             <div class="doc-abs-paper-stage" id="doc-abs-paper-stage">
               <div class="doc-loading doc-loading--inline">
                 <span class="doc-spinner" aria-hidden="true"></span>
-                <p>Fetching <code>${esc(meta.path)}</code> from GitHub…</p>
+                <p>Loading paper sections from <code>${esc(meta.path)}</code>…</p>
               </div>
             </div>
           </section>
         `;
 
-        $("#doc-abs-jump-paper")?.addEventListener("click", () => {
-            $("#doc-abs-paper")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-        const openFullReader = () => {
-            if (!activeDocState) return;
-            openProjectDoc(activeDocState.projIdx, type === "pdf" ? "pdf" : "reader");
+        const switchToPdf = () => {
+            if (!activeDocState || !pdfMeta) return;
+            openProjectDoc(activeDocState.projIdx, "pdf");
         };
-        $("#doc-abs-open-reader")?.addEventListener("click", openFullReader);
-        $("#doc-abs-focus-btn")?.addEventListener("click", openFullReader);
+        $("#doc-abs-open-pdf")?.addEventListener("click", switchToPdf);
+        $("#doc-abs-focus-pdf")?.addEventListener("click", switchToPdf);
 
         const stageEl = $("#doc-abs-paper-stage");
+        const tocEl = $("#doc-abs-toc");
         if (!stageEl) return;
 
         try {
-            const payload = await fetchDocPayload(doc);
+            const parsed = await fetchTexArticle(meta);
             if (!activeDocState || `${activeDocState.projIdx}:${activeDocState.mode}` !== reqKey) return;
-            mountInlinePaper(stageEl, p, doc, payload);
+            if (tocEl && parsed.toc?.length) {
+                tocEl.hidden = false;
+                tocEl.innerHTML =
+                    '<span class="doc-toc-label">Sections:</span>' +
+                    parsed.toc
+                        .map((item) => `<button type="button" class="doc-toc-btn" data-doc-jump="${esc(item.id)}">${esc(item.label)}</button>`)
+                        .join("");
+            }
+            stageEl.innerHTML = `<div class="doc-tex-wrap doc-tex-wrap--inline"><article class="doc-tex-article">${parsed.html}</article></div>`;
         } catch (err) {
             if (!activeDocState || `${activeDocState.projIdx}:${activeDocState.mode}` !== reqKey) return;
             stageEl.innerHTML = `
               <div class="doc-error doc-error--inline">
-                <p>Unable to load inline preview (${esc(err.message)}).</p>
+                <p>Unable to load full text sections (${esc(err.message)}).</p>
                 <a class="cta-link" href="${esc(meta.repoFileUrl || meta.rawUrl)}" target="_blank" rel="noopener">Open directly on GitHub ↗</a>
               </div>`;
         }
     }
 
     async function renderDocReader(p, doc) {
-        const { type, meta } = doc;
-        const reqKey = `${activeDocState.projIdx}:${type}`;
+        const pdfMeta = doc.pdf;
+        if (!pdfMeta) {
+            renderDocAbs(p, doc);
+            return;
+        }
+        const reqKey = `${activeDocState.projIdx}:pdf`;
         docBody.scrollTop = 0;
 
-        if (!docCache.has(meta.rawUrl)) {
+        if (!docCache.has("pdf:" + pdfMeta.rawUrl)) {
             docBody.innerHTML = `
               <div class="doc-loading">
                 <span class="doc-spinner" aria-hidden="true"></span>
-                <p>Fetching <code>${esc(meta.path)}</code> from GitHub…</p>
+                <p>Fetching <code>${esc(pdfMeta.path)}</code> from GitHub…</p>
               </div>`;
         }
 
         try {
-            const payload = await fetchDocPayload(doc);
-            if (!activeDocState || `${activeDocState.projIdx}:${activeDocState.doc.type}` !== reqKey || activeDocState.mode === "abs") return;
-            if (type === "pdf") {
-                docBody.innerHTML = `<iframe class="doc-pdf-frame" src="${payload}#view=FitH" title="${esc(meta.paperTitle || p.title)}"></iframe>`;
-            } else {
-                docBody.innerHTML = `<div class="doc-tex-wrap"><div class="doc-tex-note">Rendered live from <code>${esc(meta.path)}</code> in <a href="${esc(meta.repoFileUrl)}" target="_blank" rel="noopener">GitHub repository ↗</a></div><article class="doc-tex-article">${payload}</article></div>`;
-            }
+            const blobUrl = await fetchPdfBlobUrl(pdfMeta);
+            if (!activeDocState || `${activeDocState.projIdx}:${activeDocState.mode}` !== reqKey) return;
+            docBody.innerHTML = `<iframe class="doc-pdf-frame" src="${blobUrl}#view=FitH" title="${esc(pdfMeta.paperTitle || p.title)}"></iframe>`;
         } catch (err) {
             if (!activeDocState || activeDocState.mode === "abs") return;
             docBody.innerHTML = `
               <div class="doc-error">
-                <p>Unable to load inline preview (${esc(err.message)}).</p>
-                <a class="cta-link" href="${esc(meta.repoFileUrl || meta.rawUrl)}" target="_blank" rel="noopener">Open directly on GitHub ↗</a>
+                <p>Unable to load PDF preview (${esc(err.message)}).</p>
+                <a class="cta-link" href="${esc(pdfMeta.repoFileUrl || pdfMeta.rawUrl)}" target="_blank" rel="noopener">Open directly on GitHub ↗</a>
               </div>`;
         }
     }
@@ -373,15 +882,16 @@
         const doc = getProjectDocMeta(p);
         if (!doc) return;
 
-        const normalizedMode = mode === "abs" ? "abs" : doc.type === "pdf" ? "pdf" : "reader";
+        const normalizedMode = mode === "abs" || !doc.pdf ? "abs" : "pdf";
+        const activeMeta = normalizedMode === "abs" ? doc.tex || doc.primary : doc.pdf || doc.primary;
         activeDocState = { projIdx, doc, mode: normalizedMode };
 
-        docBadge.textContent = doc.meta.category || (doc.type === "pdf" ? "PDF" : "TeX");
-        docTitleEl.textContent = doc.meta.paperTitle || p.title;
-        docGithubLink.href = doc.meta.repoFileUrl || p.url;
-        docDownloadLink.href = doc.meta.rawUrl;
-        docDownloadLink.textContent = doc.type === "pdf" ? "Raw PDF ↗" : "Raw TeX ↗";
-        syncDocTabs(normalizedMode, doc.type);
+        docBadge.textContent = activeMeta.category || (doc.pdf ? "PDF" : "TeX");
+        docTitleEl.textContent = activeMeta.paperTitle || p.title;
+        docGithubLink.href = activeMeta.repoFileUrl || p.url;
+        docDownloadLink.href = activeMeta.rawUrl;
+        docDownloadLink.textContent = normalizedMode === "pdf" ? "Raw PDF ↗" : "Raw TeX ↗";
+        syncDocTabs(normalizedMode, doc);
 
         document.body.classList.add("locked");
         docModal.setAttribute("aria-hidden", "false");
@@ -404,13 +914,20 @@
         }
     }
 
+    docBody?.addEventListener("click", (e) => {
+        const jumpBtn = e.target.closest("[data-doc-jump]");
+        if (!jumpBtn) return;
+        const target = docBody.querySelector("#" + CSS.escape(jumpBtn.dataset.docJump));
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
     docTabAbs?.addEventListener("click", () => {
         if (!activeDocState) return;
         openProjectDoc(activeDocState.projIdx, "abs");
     });
     docTabReader?.addEventListener("click", () => {
-        if (!activeDocState) return;
-        openProjectDoc(activeDocState.projIdx, activeDocState.doc.type === "pdf" ? "pdf" : "reader");
+        if (!activeDocState || !activeDocState.doc.pdf) return;
+        openProjectDoc(activeDocState.projIdx, "pdf");
     });
     $("#doc-close")?.addEventListener("click", closeDocModal);
     $("#doc-backdrop")?.addEventListener("click", closeDocModal);
@@ -499,11 +1016,17 @@
         const doc = getProjectDocMeta(p);
         const parts = [];
         if (doc) {
-            const readerMode = doc.type === "pdf" ? "pdf" : "reader";
-            parts.push(
-                `<button type="button" class="pub-ext proj-doc-btn" data-doc-idx="${projIdx}" data-doc-mode="${readerMode}">${esc(doc.meta.label || (doc.type === "pdf" ? "Read Paper (PDF)" : "Proposal (TeX)"))}</button>`,
-                `<button type="button" class="pub-ext pub-ext--ghost proj-doc-btn" data-doc-idx="${projIdx}" data-doc-mode="abs" title="arXiv-style Abstract &amp; Metadata">abs</button>`
-            );
+            if (doc.pdf) {
+                parts.push(
+                    `<button type="button" class="pub-ext proj-doc-btn" data-doc-idx="${projIdx}" data-doc-mode="pdf">${esc(doc.pdf.label || "Read Paper (PDF)")}</button>`,
+                    `<button type="button" class="pub-ext pub-ext--ghost proj-doc-btn" data-doc-idx="${projIdx}" data-doc-mode="abs" title="arXiv-style Abstract &amp; Full Paper Text">abs</button>`
+                );
+            } else if (doc.tex) {
+                parts.push(
+                    `<button type="button" class="pub-ext proj-doc-btn" data-doc-idx="${projIdx}" data-doc-mode="abs">${esc(doc.tex.label || "Proposal (TeX)")}</button>`,
+                    `<button type="button" class="pub-ext pub-ext--ghost proj-doc-btn" data-doc-idx="${projIdx}" data-doc-mode="abs" title="arXiv-style Abstract &amp; Full Proposal Text">abs</button>`
+                );
+            }
         }
         if (p.url) {
             parts.push(`<a class="pub-ext pub-ext--ghost" href="${esc(p.url)}" target="_blank" rel="noopener">GitHub ↗</a>`);

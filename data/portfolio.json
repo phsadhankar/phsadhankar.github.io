@@ -586,6 +586,18 @@
         "affiliation": "Department of Physics, University of Kansas",
         "date": "November 19, 2026",
         "abstract": "Quantum algorithms are designed mathematically in terms of unitary matrices, oracle operators, and Boolean functions, but physical quantum hardware executes only discrete sequences of native one- and two-qubit quantum gates. Bridging this gap through quantum circuit synthesis and gate-level optimization is essential for NISQ-era and early fault-tolerant quantum computing, where gate count and circuit depth dictate whether a computation succeeds or drowns in decoherence. In this work, we present Q-Synth, an open-source, modular quantum circuit synthesizer and optimizer written in Python and NumPy. Q-Synth features: (1) automated beam-search synthesis of arbitrary 2^n × 2^n unitaries into gate sequences over user-configurable gate libraries; (2) compilation of Boolean expressions and truth tables into bit-flip, phase, and permutation quantum oracles; and (3) an optimization engine combining commutation-aware peephole rewriting with global and sliding-window resynthesis to aggressively reduce circuit gate counts."
+      },
+      "tex": {
+        "label": "Paper Source (TeX)",
+        "path": "paper/main.tex",
+        "rawUrl": "https://raw.githubusercontent.com/phsadhankar/Q-Synth/main/paper/main.tex",
+        "repoFileUrl": "https://github.com/phsadhankar/Q-Synth/blob/main/paper/main.tex",
+        "category": "quant-ph · Project Paper",
+        "paperTitle": "Q-Synth: An Automated Quantum Circuit Synthesizer and Optimizer for Unitaries and Boolean Functions",
+        "authors": "Pruthviraj Sadhankar",
+        "affiliation": "Department of Physics, University of Kansas",
+        "date": "November 19, 2026",
+        "abstract": "Quantum algorithms are designed mathematically in terms of unitary matrices, oracle operators, and Boolean functions, but physical quantum hardware executes only discrete sequences of native one- and two-qubit quantum gates. Bridging this gap through quantum circuit synthesis and gate-level optimization is essential for NISQ-era and early fault-tolerant quantum computing, where gate count and circuit depth dictate whether a computation succeeds or drowns in decoherence. In this work, we present Q-Synth, an open-source, modular quantum circuit synthesizer and optimizer written in Python and NumPy. Q-Synth features: (1) automated beam-search synthesis of arbitrary 2^n × 2^n unitaries into gate sequences over user-configurable gate libraries; (2) compilation of Boolean expressions and truth tables into bit-flip, phase, and permutation quantum oracles; and (3) an optimization engine combining commutation-aware peephole rewriting with global and sliding-window resynthesis to aggressively reduce circuit gate counts."
       }
     },
     {
@@ -607,6 +619,20 @@
         "path": "main.pdf",
         "rawUrl": "https://raw.githubusercontent.com/phsadhankar/say-it-to-my-face/main/main.pdf",
         "repoFileUrl": "https://github.com/phsadhankar/say-it-to-my-face/blob/main/main.pdf",
+        "category": "cs.HC · HRI Study Report",
+        "paperTitle": "Say It to My Face: Investigating Psychological Bias in Post-Interaction HRI Surveys",
+        "authors": "Carter Steenhard, Daniel Mccubbins, Pruthviraj Sadhankar",
+        "affiliation": "University of Kansas",
+        "date": "Fall 2026",
+        "abstract": "Most Human-Robot Interaction (HRI) studies rely heavily on self-reported post-interaction questionnaires to evaluate constructs such as trust, likability, and competence, yet contextual factors during evaluation are rarely standardized. This controlled between-subjects experiment with a NAO social robot investigates whether the robot's physical presence during debriefing induces social desirability or psychological bias, comparing Likert-scale ratings and open-ended responses when the robot remains physically present versus absent."
+      },
+      "tex": {
+        "label": "Paper Source (TeX)",
+        "path": "main.tex",
+        "rawUrl": "https://raw.githubusercontent.com/phsadhankar/say-it-to-my-face/main/main.tex",
+        "repoFileUrl": "https://github.com/phsadhankar/say-it-to-my-face/blob/main/main.tex",
+        "bibRawUrl": "https://raw.githubusercontent.com/phsadhankar/say-it-to-my-face/main/references.bib",
+        "assetBaseUrl": "https://raw.githubusercontent.com/phsadhankar/say-it-to-my-face/main/",
         "category": "cs.HC · HRI Study Report",
         "paperTitle": "Say It to My Face: Investigating Psychological Bias in Post-Interaction HRI Surveys",
         "authors": "Carter Steenhard, Daniel Mccubbins, Pruthviraj Sadhankar",
