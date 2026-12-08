@@ -109,6 +109,7 @@
     const docGithubLink = $("#doc-github-link");
     const docDownloadLink = $("#doc-download-link");
     const docCache = new Map();
+    const docInFlight = new Map();
 
     let activeDocState = null;
 
@@ -217,9 +218,50 @@
         docTabReader.textContent = docType === "pdf" ? "PDF" : "Proposal (TeX)";
     }
 
-    function renderDocAbs(p, doc) {
+    async function fetchDocPayload(doc) {
+        const { type, meta } = doc;
+        if (docCache.has(meta.rawUrl)) return docCache.get(meta.rawUrl);
+        if (docInFlight.has(meta.rawUrl)) return docInFlight.get(meta.rawUrl);
+
+        const promise = (async () => {
+            const res = await fetch(meta.rawUrl);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            let payload;
+            if (type === "pdf") {
+                const buf = await res.arrayBuffer();
+                const blob = new Blob([buf], { type: "application/pdf" });
+                payload = URL.createObjectURL(blob);
+            } else {
+                const tex = await res.text();
+                payload = renderTexToHtml(tex);
+            }
+            docCache.set(meta.rawUrl, payload);
+            docInFlight.delete(meta.rawUrl);
+            return payload;
+        })().catch((err) => {
+            docInFlight.delete(meta.rawUrl);
+            throw err;
+        });
+
+        docInFlight.set(meta.rawUrl, promise);
+        return promise;
+    }
+
+    function mountInlinePaper(stageEl, p, doc, payload) {
+        const { type, meta } = doc;
+        if (type === "pdf") {
+            stageEl.innerHTML = `<iframe class="doc-pdf-frame doc-pdf-frame--inline" src="${payload}#view=FitH" title="${esc(meta.paperTitle || p.title)}"></iframe>`;
+        } else {
+            stageEl.innerHTML = `<div class="doc-tex-wrap doc-tex-wrap--inline"><div class="doc-tex-note">Rendered live from <code>${esc(meta.path)}</code> in <a href="${esc(meta.repoFileUrl)}" target="_blank" rel="noopener">GitHub repository ↗</a></div><article class="doc-tex-article">${payload}</article></div>`;
+        }
+    }
+
+    async function renderDocAbs(p, doc) {
         const { type, meta } = doc;
         const subjects = (p.tags || []).join("; ");
+        const reqKey = `${activeDocState.projIdx}:abs`;
+
+        docBody.scrollTop = 0;
         docBody.innerHTML = `
           <div class="doc-abs">
             <div class="doc-abs-main">
@@ -236,8 +278,11 @@
             <aside class="doc-abs-side">
               <div class="doc-access-box">
                 <div class="doc-access-head">Access Paper</div>
-                <button type="button" class="doc-access-primary" id="doc-abs-open-reader">
-                  ${type === "pdf" ? "Read PDF Inline →" : "Read Proposal (TeX) →"}
+                <button type="button" class="doc-access-primary" id="doc-abs-jump-paper">
+                  ${type === "pdf" ? "Read Full Paper Below ↓" : "Read Full Proposal Below ↓"}
+                </button>
+                <button type="button" class="doc-access-secondary" id="doc-abs-open-reader">
+                  ${type === "pdf" ? "Full-Screen PDF View →" : "Full-Screen TeX View →"}
                 </button>
                 <a href="${esc(meta.repoFileUrl || p.url)}" target="_blank" rel="noopener">View File on GitHub ↗</a>
                 ${type === "pdf" ? `<a href="${esc(meta.rawUrl)}" target="_blank" rel="noopener" download>Download Raw PDF ↗</a>` : ""}
@@ -249,49 +294,68 @@
               </div>
             </aside>
           </div>
+          <section class="doc-abs-paper" id="doc-abs-paper" aria-label="Full paper document">
+            <div class="doc-abs-paper-head">
+              <span class="doc-abs-paper-tag">${type === "pdf" ? "Full Paper · PDF" : "Full Proposal · TeX"}</span>
+              <span class="doc-abs-paper-path"><code>${esc(meta.path)}</code></span>
+              <button type="button" class="doc-abs-focus-btn" id="doc-abs-focus-btn">Focus Full-Screen ↗</button>
+            </div>
+            <div class="doc-abs-paper-stage" id="doc-abs-paper-stage">
+              <div class="doc-loading doc-loading--inline">
+                <span class="doc-spinner" aria-hidden="true"></span>
+                <p>Fetching <code>${esc(meta.path)}</code> from GitHub…</p>
+              </div>
+            </div>
+          </section>
         `;
-        $("#doc-abs-open-reader")?.addEventListener("click", () => {
+
+        $("#doc-abs-jump-paper")?.addEventListener("click", () => {
+            $("#doc-abs-paper")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        const openFullReader = () => {
             if (!activeDocState) return;
             openProjectDoc(activeDocState.projIdx, type === "pdf" ? "pdf" : "reader");
-        });
+        };
+        $("#doc-abs-open-reader")?.addEventListener("click", openFullReader);
+        $("#doc-abs-focus-btn")?.addEventListener("click", openFullReader);
+
+        const stageEl = $("#doc-abs-paper-stage");
+        if (!stageEl) return;
+
+        try {
+            const payload = await fetchDocPayload(doc);
+            if (!activeDocState || `${activeDocState.projIdx}:${activeDocState.mode}` !== reqKey) return;
+            mountInlinePaper(stageEl, p, doc, payload);
+        } catch (err) {
+            if (!activeDocState || `${activeDocState.projIdx}:${activeDocState.mode}` !== reqKey) return;
+            stageEl.innerHTML = `
+              <div class="doc-error doc-error--inline">
+                <p>Unable to load inline preview (${esc(err.message)}).</p>
+                <a class="cta-link" href="${esc(meta.repoFileUrl || meta.rawUrl)}" target="_blank" rel="noopener">Open directly on GitHub ↗</a>
+              </div>`;
+        }
     }
 
     async function renderDocReader(p, doc) {
         const { type, meta } = doc;
         const reqKey = `${activeDocState.projIdx}:${type}`;
+        docBody.scrollTop = 0;
 
-        if (docCache.has(meta.rawUrl)) {
-            const cached = docCache.get(meta.rawUrl);
-            if (type === "pdf") {
-                docBody.innerHTML = `<iframe class="doc-pdf-frame" src="${cached}#view=FitH" title="${esc(meta.paperTitle || p.title)}"></iframe>`;
-            } else {
-                docBody.innerHTML = `<div class="doc-tex-wrap"><div class="doc-tex-note">Rendered live from <code>${esc(meta.path)}</code> in <a href="${esc(meta.repoFileUrl)}" target="_blank" rel="noopener">GitHub repository ↗</a></div><article class="doc-tex-article">${cached}</article></div>`;
-            }
-            return;
+        if (!docCache.has(meta.rawUrl)) {
+            docBody.innerHTML = `
+              <div class="doc-loading">
+                <span class="doc-spinner" aria-hidden="true"></span>
+                <p>Fetching <code>${esc(meta.path)}</code> from GitHub…</p>
+              </div>`;
         }
 
-        docBody.innerHTML = `
-          <div class="doc-loading">
-            <span class="doc-spinner" aria-hidden="true"></span>
-            <p>Fetching <code>${esc(meta.path)}</code> from GitHub…</p>
-          </div>`;
-
         try {
-            const res = await fetch(meta.rawUrl);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const payload = await fetchDocPayload(doc);
+            if (!activeDocState || `${activeDocState.projIdx}:${activeDocState.doc.type}` !== reqKey || activeDocState.mode === "abs") return;
             if (type === "pdf") {
-                const buf = await res.arrayBuffer();
-                const blob = new Blob([buf], { type: "application/pdf" });
-                const blobUrl = URL.createObjectURL(blob);
-                docCache.set(meta.rawUrl, blobUrl);
-                if (!activeDocState || `${activeDocState.projIdx}:${activeDocState.doc.type}` !== reqKey || activeDocState.mode === "abs") return;
-                docBody.innerHTML = `<iframe class="doc-pdf-frame" src="${blobUrl}#view=FitH" title="${esc(meta.paperTitle || p.title)}"></iframe>`;
+                docBody.innerHTML = `<iframe class="doc-pdf-frame" src="${payload}#view=FitH" title="${esc(meta.paperTitle || p.title)}"></iframe>`;
             } else {
-                const tex = await res.text();
-                const html = renderTexToHtml(tex);
-                docCache.set(meta.rawUrl, html);
-                if (!activeDocState || `${activeDocState.projIdx}:${activeDocState.doc.type}` !== reqKey || activeDocState.mode === "abs") return;
-                docBody.innerHTML = `<div class="doc-tex-wrap"><div class="doc-tex-note">Rendered live from <code>${esc(meta.path)}</code> in <a href="${esc(meta.repoFileUrl)}" target="_blank" rel="noopener">GitHub repository ↗</a></div><article class="doc-tex-article">${html}</article></div>`;
+                docBody.innerHTML = `<div class="doc-tex-wrap"><div class="doc-tex-note">Rendered live from <code>${esc(meta.path)}</code> in <a href="${esc(meta.repoFileUrl)}" target="_blank" rel="noopener">GitHub repository ↗</a></div><article class="doc-tex-article">${payload}</article></div>`;
             }
         } catch (err) {
             if (!activeDocState || activeDocState.mode === "abs") return;

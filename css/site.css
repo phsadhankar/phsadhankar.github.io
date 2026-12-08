@@ -2067,7 +2067,7 @@ button.pub-ext {
   position: relative;
   z-index: 1;
   width: min(1180px, 100%);
-  height: min(90vh, 920px);
+  height: min(94vh, 960px);
   display: flex;
   flex-direction: column;
   background: var(--paper-hi);
@@ -2161,6 +2161,7 @@ button.pub-ext {
 }
 
 .doc-body {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -2179,16 +2180,16 @@ button.pub-ext {
 
 .doc-abs {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 28px 36px;
-  padding: clamp(22px, 3.5vw, 40px);
-  max-width: 1060px;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 18px 28px;
+  padding: 16px clamp(18px, 2.8vw, 32px) 14px;
+  max-width: 1120px;
   margin: 0 auto;
 }
 
 .doc-arxiv-kicker {
   display: inline-block;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   padding: 3px 8px;
   font: 600 10px/1 var(--mono);
   font-stretch: 80%;
@@ -2199,8 +2200,8 @@ button.pub-ext {
 }
 
 .doc-arxiv-title {
-  margin: 0 0 12px;
-  font: 700 clamp(24px, 3vw, 34px) / 1.18 var(--serif);
+  margin: 0 0 6px;
+  font: 700 clamp(20px, 2.2vw, 27px) / 1.15 var(--serif);
 }
 
 .doc-arxiv-authors {
@@ -2212,8 +2213,8 @@ button.pub-ext {
 
 .doc-arxiv-affil,
 .doc-arxiv-date {
-  margin: 0 0 6px;
-  font: 500 11.5px/1.5 var(--mono);
+  margin: 0 0 3px;
+  font: 500 11px/1.45 var(--mono);
   font-stretch: 80%;
   color: var(--ink-soft);
 }
@@ -2224,12 +2225,12 @@ button.pub-ext {
 }
 
 .doc-arxiv-abstract {
-  margin: 22px 0 16px;
-  padding: 16px 18px;
+  margin: 12px 0 10px;
+  padding: 11px 14px;
   background: var(--paper);
   border-left: 4px solid var(--red);
-  font-size: 16.5px;
-  line-height: 1.6;
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 
 .doc-arxiv-subjects {
@@ -2248,8 +2249,8 @@ button.pub-ext {
 .doc-access-box {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 16px;
+  gap: 6px;
+  padding: 12px;
   background: var(--paper);
   border: 1.5px solid var(--ink);
 }
@@ -2280,6 +2281,24 @@ button.pub-ext {
   border-color: var(--ink);
 }
 
+.doc-access-secondary {
+  padding: 9px 10px;
+  font: 600 10.5px/1.2 var(--mono);
+  font-stretch: 80%;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--ink);
+  background: var(--paper-hi);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.doc-access-secondary:hover {
+  color: var(--paper-hi);
+  background: var(--ink);
+}
+
 .doc-access-box a {
   padding: 8px 10px;
   font: 600 10.5px/1.2 var(--mono);
@@ -2297,8 +2316,8 @@ button.pub-ext {
 .doc-access-meta {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px;
+  gap: 3px;
+  padding: 9px 12px;
   border: 1px solid var(--rule);
   font: 500 11px/1.4 var(--mono);
 }
@@ -2374,6 +2393,83 @@ button.pub-ext {
   to { transform: rotate(360deg); }
 }
 
+.doc-abs-paper {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 3.2vw, 38px) clamp(22px, 3vw, 36px);
+}
+
+.doc-abs-paper-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-bottom: 0;
+}
+
+.doc-abs-paper-tag {
+  padding: 3px 8px;
+  font: 700 10px/1 var(--mono);
+  font-stretch: 80%;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-hi);
+  background: var(--ink);
+}
+
+.doc-abs-paper-path {
+  font: 500 11px/1.2 var(--mono);
+  color: var(--ink-soft);
+}
+
+.doc-abs-paper-path code {
+  padding: 2px 6px;
+  background: rgba(20, 32, 43, 0.07);
+}
+
+.doc-abs-focus-btn {
+  margin-left: auto;
+  padding: 6px 10px;
+  font: 600 10px/1 var(--mono);
+  font-stretch: 80%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper-hi);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.doc-abs-focus-btn:hover {
+  color: var(--paper-hi);
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.doc-abs-paper-stage {
+  border: 1.5px solid var(--ink);
+  background: var(--paper-hi);
+}
+
+.doc-pdf-frame--inline {
+  height: min(82vh, 840px);
+  min-height: 620px;
+}
+
+.doc-tex-wrap--inline {
+  max-width: none;
+  padding: clamp(20px, 3vw, 34px);
+}
+
+.doc-loading--inline,
+.doc-error--inline {
+  height: auto;
+  min-height: 220px;
+}
+
 @media (max-width: 760px) {
   .doc-dialog {
     height: 92vh;
@@ -2381,6 +2477,11 @@ button.pub-ext {
 
   .doc-abs {
     grid-template-columns: 1fr;
+  }
+
+  .doc-pdf-frame--inline {
+    height: 70vh;
+    min-height: 440px;
   }
 
   .doc-bar strong {
