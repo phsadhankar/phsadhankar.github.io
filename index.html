@@ -224,6 +224,26 @@
       <p class="v-hint">Drag panels · – folds · H hides · ← → switch · Esc closes</p>
     </div>
 
+    <div class="doc-modal" id="doc-modal" role="dialog" aria-modal="true" aria-labelledby="doc-modal-title" aria-hidden="true">
+      <div class="doc-backdrop" id="doc-backdrop"></div>
+      <div class="doc-dialog">
+        <div class="doc-bar">
+          <span class="v-fig" id="doc-badge"></span>
+          <strong id="doc-modal-title"></strong>
+          <div class="doc-tabs" role="tablist" aria-label="Document view mode">
+            <button type="button" id="doc-tab-abs" role="tab" aria-selected="false">abs</button>
+            <button type="button" id="doc-tab-reader" role="tab" aria-selected="true">PDF</button>
+          </div>
+          <div class="doc-actions">
+            <a id="doc-github-link" target="_blank" rel="noopener">GitHub ↗</a>
+            <a id="doc-download-link" target="_blank" rel="noopener" download>Download ↗</a>
+            <button type="button" id="doc-close" class="doc-close">Close ✕</button>
+          </div>
+        </div>
+        <div class="doc-body" id="doc-body"></div>
+      </div>
+    </div>
+
     <script src="./js/grid.js"></script>
     <script src="./js/site.js"></script>
     <script src="./js/atlas.js"></script>

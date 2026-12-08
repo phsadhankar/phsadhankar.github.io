@@ -2005,3 +2005,390 @@ body[data-arcade-realm="quantum"] .frame {
 .pair-q.active-pair {
   box-shadow: 0 0 12px rgba(42, 232, 255, 0.35);
 }
+
+/* ---------- project paper buttons & arXiv-style reader modal ---------- */
+
+.proj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.current-card .proj-actions {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+button.pub-ext {
+  cursor: pointer;
+}
+
+.pub-ext--ghost {
+  background: transparent;
+}
+
+.pub-ext--ghost:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper-hi);
+}
+
+.doc-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2.2vw, 26px);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0s 0.22s;
+}
+
+.doc-modal.open {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.22s ease, visibility 0s;
+}
+
+.doc-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 20, 28, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+.doc-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, 100%);
+  height: min(90vh, 920px);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-hi);
+  border: 2px solid var(--ink);
+  box-shadow: 10px 10px 0 rgba(20, 32, 43, 0.45);
+}
+
+.doc-bar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 16px;
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+}
+
+.doc-bar strong {
+  min-width: 0;
+  flex: 1 1 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 20px/1.1 var(--display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.doc-tabs {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-hi);
+}
+
+.doc-tabs button {
+  padding: 6px 12px;
+  font: 600 10px/1 var(--mono);
+  font-stretch: 80%;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.doc-tabs button + button {
+  border-left: 1.5px solid var(--ink);
+}
+
+.doc-tabs button[aria-selected="true"] {
+  color: var(--paper-hi);
+  background: var(--ink);
+}
+
+.doc-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.doc-actions a,
+.doc-actions button {
+  padding: 6px 10px;
+  font: 600 10px/1 var(--mono);
+  font-stretch: 80%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--paper-hi);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.doc-actions a:hover {
+  color: var(--paper-hi);
+  background: var(--ink);
+}
+
+.doc-actions .doc-close {
+  color: var(--paper-hi);
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.doc-actions .doc-close:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.doc-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--paper-hi);
+}
+
+.doc-pdf-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #2b3137;
+}
+
+/* arXiv-style abs view inside modal */
+
+.doc-abs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 28px 36px;
+  padding: clamp(22px, 3.5vw, 40px);
+  max-width: 1060px;
+  margin: 0 auto;
+}
+
+.doc-arxiv-kicker {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 8px;
+  font: 600 10px/1 var(--mono);
+  font-stretch: 80%;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-hi);
+  background: var(--ink);
+}
+
+.doc-arxiv-title {
+  margin: 0 0 12px;
+  font: 700 clamp(24px, 3vw, 34px) / 1.18 var(--serif);
+}
+
+.doc-arxiv-authors {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--red);
+}
+
+.doc-arxiv-affil,
+.doc-arxiv-date {
+  margin: 0 0 6px;
+  font: 500 11.5px/1.5 var(--mono);
+  font-stretch: 80%;
+  color: var(--ink-soft);
+}
+
+.doc-arxiv-date code {
+  padding: 1px 5px;
+  background: rgba(20, 32, 43, 0.07);
+}
+
+.doc-arxiv-abstract {
+  margin: 22px 0 16px;
+  padding: 16px 18px;
+  background: var(--paper);
+  border-left: 4px solid var(--red);
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+
+.doc-arxiv-subjects {
+  margin: 0;
+  font: 500 12px/1.5 var(--mono);
+  font-stretch: 80%;
+  color: var(--ink-soft);
+}
+
+.doc-abs-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.doc-access-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.doc-access-head {
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.doc-access-primary {
+  padding: 10px 12px;
+  font: 700 11px/1 var(--mono);
+  font-stretch: 80%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper-hi);
+  background: var(--red);
+  border: 1.5px solid var(--red);
+  cursor: pointer;
+}
+
+.doc-access-primary:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.doc-access-box a {
+  padding: 8px 10px;
+  font: 600 10.5px/1.2 var(--mono);
+  font-stretch: 80%;
+  text-decoration: none;
+  border: 1px solid var(--ink);
+  background: var(--paper-hi);
+}
+
+.doc-access-box a:hover {
+  color: var(--paper-hi);
+  background: var(--ink);
+}
+
+.doc-access-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  font: 500 11px/1.4 var(--mono);
+}
+
+.doc-access-meta span {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* TeX article fallback reader & loading states */
+
+.doc-tex-wrap {
+  max-width: 78ch;
+  margin: 0 auto;
+  padding: clamp(20px, 3vw, 36px);
+}
+
+.doc-tex-note {
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  font: 500 11px/1.4 var(--mono);
+  font-stretch: 80%;
+  background: var(--paper);
+  border-left: 3px solid var(--red);
+}
+
+.doc-tex-article h3 {
+  margin: 26px 0 8px;
+  font: 800 26px/1.1 var(--display);
+  text-transform: uppercase;
+}
+
+.doc-tex-article p,
+.doc-tex-article li {
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+
+.doc-tex-center {
+  margin: 16px 0;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  font: 500 12.5px/1.6 var(--mono);
+  text-align: center;
+}
+
+.doc-loading,
+.doc-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+  padding: 32px;
+  text-align: center;
+  font: 500 13px/1.5 var(--mono);
+}
+
+.doc-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid var(--rule);
+  border-top-color: var(--red);
+  border-radius: 50%;
+  animation: docSpin 0.8s linear infinite;
+}
+
+@keyframes docSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 760px) {
+  .doc-dialog {
+    height: 92vh;
+  }
+
+  .doc-abs {
+    grid-template-columns: 1fr;
+  }
+
+  .doc-bar strong {
+    flex-basis: 100%;
+    order: 2;
+  }
+
+  .doc-actions {
+    margin-left: auto;
+  }
+}

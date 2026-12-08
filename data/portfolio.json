@@ -127,7 +127,9 @@
       "tagline": "Continuum fluids, Lagrangian chaos & variational mechanics",
       "eq": "∂u/∂t + (u·∇)u = −∇p/ρ + ν∇²u  ·  δ∫L dt = 0",
       "desc": "Seven dynamical simulations covering incompressible Navier–Stokes, vorticity cascades, potential flows, Lagrangian double pendulums, brachistochrone variational optima, and PDE fields, alongside Neural Molecular Dynamics.",
-      "softTags": ["physics"],
+      "softTags": [
+        "physics"
+      ],
       "branches": [
         {
           "id": "fluids",
@@ -211,7 +213,9 @@
       "tagline": "Optical Bloch control, Bell nonlocality, quantum walks & search",
       "eq": "iℏ ∂ψ/∂t = Ĥψ  ·  dr/dt = Ω_eff × r − γr_⊥  ·  S ≤ 2√2",
       "desc": "Six interactive quantum mechanics and quantum computation labs covering optical Bloch dynamics, SU(2) gate synthesis, wavepacket tunneling, Bell CHSH violation, discrete quantum walks, and Grover search.",
-      "softTags": ["quantum"],
+      "softTags": [
+        "quantum"
+      ],
       "branches": [
         {
           "id": "quantum-control",
@@ -287,7 +291,9 @@
       "tagline": "Abstract domains, CTL wavefronts, CDCL graphs & automata",
       "eq": "X_{n+1} = X_n ▽ T♯(X_n)  ·  AG ¬bad  ·  Γ ⊢ e : τ",
       "desc": "Seven programming languages, formal verification, and automata labs combining live kinetic abstract interpretation, Kripke model checking, CDCL SAT conflict graphs, λ-calculus, SyGuS synthesis, Hoare logic, and Life-in-Life cellular automata.",
-      "softTags": ["formal"],
+      "softTags": [
+        "formal"
+      ],
       "branches": [
         {
           "id": "kinetic-verif",
@@ -376,7 +382,9 @@
       "id": "sc26",
       "when": "Nov 2026",
       "kind": "Conference Poster",
-      "tags": ["quantum"],
+      "tags": [
+        "quantum"
+      ],
       "title": "A Hybrid Quantum-Classical Framework for Solving Computational Fluid Dynamics and Nuclear Physics Equations Using Quantum Singular Value Decomposition and Transformation",
       "authors": "Bontrager, D., El-Araby, K., Chaudhary, M., Nobel, A., Sadhankar, P., Shrivas, S., Campbell, T., Spry, J., Mahmud, N., Lu, C., Gottiparthi, K., Meena, M., Karriem, Z., & El-Araby, E.",
       "venue": "The International Conference for High Performance Computing, Networking, Storage, & Analysis (SC26)",
@@ -389,7 +397,10 @@
       "id": "itc26",
       "when": "Oct 2026",
       "kind": "Conference Paper",
-      "tags": ["first-author", "ml"],
+      "tags": [
+        "first-author",
+        "ml"
+      ],
       "title": "Multitask Graph Convolutional Network with Feature-Space Graph Induction & PPCA Denoising for CubeSat Telemetry Anomaly Detection",
       "authors": "Sadhankar, P., Anand, R., Marujolla, V., Song, H., Arnado, X., & Rawal, N.",
       "venue": "International Telemetering Conference (ITC 2026)",
@@ -400,7 +411,9 @@
       "id": "qce26",
       "when": "Sep 2026",
       "kind": "Workshop Paper",
-      "tags": ["quantum"],
+      "tags": [
+        "quantum"
+      ],
       "title": "Solving Partial Differential Equations using Quantum Singular Value Decomposition and Transformation",
       "authors": "Bontrager, D., El-Araby, K., Chaudhary, M., Nobel, A., Sadhankar, P., Shrivas, S., Campbell, T., Spry, J., Mahmud, N., Lu, C., Gottiparthi, K., Meena, M., Karriem, Z., & El-Araby, E.",
       "venue": "Workshops of the IEEE International Conference on Quantum Computing and Engineering (QCE26) — IEEE Quantum Week 2026",
@@ -411,7 +424,9 @@
       "id": "algorithms26",
       "when": "Jul 2026",
       "kind": "Journal Article",
-      "tags": ["quantum"],
+      "tags": [
+        "quantum"
+      ],
       "title": "A Quantum Algorithm for Multidimensional Partial Differential Equations with Practical Case Studies",
       "authors": "Chaudhary, M., El-Araby, K., Bontrager, D., Nobel, A., Mohaghegh, S., Egan, K., Singh, M., Campbell, T., Spry, J., Aviles, L., Mahmud, N., Reddy, P., Sadhankar, P., Shrivas, S., & El-Araby, E.",
       "venue": "Algorithms 2026, Special Issue on Software Frameworks and Workload Management on Quantum and HPC Ecosystems, 19(7), 556",
@@ -424,7 +439,10 @@
       "id": "qcuf26",
       "when": "Jul 2026",
       "kind": "Conference Poster",
-      "tags": ["quantum", "award"],
+      "tags": [
+        "quantum",
+        "award"
+      ],
       "title": "Quantum Singular Value Decomposition and Transformation for Solving Multidimensional Partial Differential Equations in Computational Fluid Dynamics and Nuclear Physics",
       "authors": "Bontrager, D., El-Araby, K., Chaudhary, M., Nobel, A., Sadhankar, P., Shrivas, S., Campbell, T., Spry, J., Mahmud, N., Lu, C., Gottiparthi, K., Meena, M., Karriem, Z., & El-Araby, E.",
       "venue": "2026 Quantum Computing User Forum (QCUF 2026)",
@@ -530,7 +548,11 @@
       "when": "Jan 2026 – Current",
       "current": true,
       "title": "CosmicQ: Quantum-Secured Telemetry via Cosmic-Ray Entropy Harvesting",
-      "tags": ["Quantum", "IREC Payload", "OTP / QKD"],
+      "tags": [
+        "Quantum",
+        "IREC Payload",
+        "OTP / QKD"
+      ],
       "url": "https://github.com/phsadhankar/Qubit-Command-Center",
       "points": [
         "Architected an autonomous sounding-rocket payload (IREC) that harvests true physical quantum randomness from cosmic-ray/muon strikes in real time to drive an onboard One-Time Pad (OTP) encryption and telemetry downlink.",
@@ -542,36 +564,84 @@
       "when": "Aug 2026 – Current",
       "current": true,
       "title": "Q-Synth: An Automated Quantum Circuit Synthesizer for Unitaries and Boolean Functions",
-      "tags": ["Quantum", "Formal Synthesis", "QSD / KAK / ZYZ"],
+      "tags": [
+        "Quantum",
+        "Formal Synthesis",
+        "QSD / KAK / ZYZ"
+      ],
       "url": "https://github.com/phsadhankar/Q-Synth",
       "points": [
         "Designed and developed Q-Synth, an automated quantum circuit synthesis tool that translates n × n unitary matrices and Boolean functions into optimized gate sequences over a user-specified target gate set.",
         "Implemented core decomposition algorithms including ZYZ Euler, KAK, and Quantum Shannon Decomposition (QSD) via cosine-sine decomposition to efficiently handle single-qubit and multi-qubit unitaries.",
         "Integrated verification and optimization pipelines using Python, NumPy, SciPy, and PennyLane to validate synthesized circuits against custom phase-insensitive distance metrics and perform gate-count reductions."
-      ]
+      ],
+      "pdf": {
+        "label": "Read Paper (PDF)",
+        "path": "paper/main.pdf",
+        "rawUrl": "https://raw.githubusercontent.com/phsadhankar/Q-Synth/main/paper/main.pdf",
+        "repoFileUrl": "https://github.com/phsadhankar/Q-Synth/blob/main/paper/main.pdf",
+        "category": "quant-ph · Project Paper",
+        "paperTitle": "Q-Synth: An Automated Quantum Circuit Synthesizer and Optimizer for Unitaries and Boolean Functions",
+        "authors": "Pruthviraj Sadhankar",
+        "affiliation": "Department of Physics, University of Kansas",
+        "date": "November 19, 2026",
+        "abstract": "Quantum algorithms are designed mathematically in terms of unitary matrices, oracle operators, and Boolean functions, but physical quantum hardware executes only discrete sequences of native one- and two-qubit quantum gates. Bridging this gap through quantum circuit synthesis and gate-level optimization is essential for NISQ-era and early fault-tolerant quantum computing, where gate count and circuit depth dictate whether a computation succeeds or drowns in decoherence. In this work, we present Q-Synth, an open-source, modular quantum circuit synthesizer and optimizer written in Python and NumPy. Q-Synth features: (1) automated beam-search synthesis of arbitrary 2^n × 2^n unitaries into gate sequences over user-configurable gate libraries; (2) compilation of Boolean expressions and truth tables into bit-flip, phase, and permutation quantum oracles; and (3) an optimization engine combining commutation-aware peephole rewriting with global and sliding-window resynthesis to aggressively reduce circuit gate counts."
+      }
     },
     {
       "when": "Aug 2026 – Current",
       "current": true,
       "title": "Say It to My Face: Investigating Psychological Bias in Post-Interaction HRI Surveys",
-      "tags": ["HRI", "NAO Robotics", "Experimental Study"],
+      "tags": [
+        "HRI",
+        "NAO Robotics",
+        "Experimental Study"
+      ],
       "url": "https://github.com/phsadhankar/say-it-to-my-face",
       "points": [
         "Investigate whether a robot's physical presence during evaluations induces psychological bias on self-reported survey data.",
         "Operationalized experimental conditions to compare participant feedback via Likert-scale & open-ended responses."
-      ]
+      ],
+      "pdf": {
+        "label": "Read Paper (PDF)",
+        "path": "main.pdf",
+        "rawUrl": "https://raw.githubusercontent.com/phsadhankar/say-it-to-my-face/main/main.pdf",
+        "repoFileUrl": "https://github.com/phsadhankar/say-it-to-my-face/blob/main/main.pdf",
+        "category": "cs.HC · HRI Study Report",
+        "paperTitle": "Say It to My Face: Investigating Psychological Bias in Post-Interaction HRI Surveys",
+        "authors": "Carter Steenhard, Daniel Mccubbins, Pruthviraj Sadhankar",
+        "affiliation": "University of Kansas",
+        "date": "Fall 2026",
+        "abstract": "Most Human-Robot Interaction (HRI) studies rely heavily on self-reported post-interaction questionnaires to evaluate constructs such as trust, likability, and competence, yet contextual factors during evaluation are rarely standardized. This controlled between-subjects experiment with a NAO social robot investigates whether the robot's physical presence during debriefing induces social desirability or psychological bias, comparing Likert-scale ratings and open-ended responses when the robot remains physically present versus absent."
+      }
     },
     {
       "when": "Jan 2026 – May 2026",
       "current": false,
       "title": "A Minimal Syntax-Guided Synthesis Solver Using CEGIS for Linear Integer Arithmetic",
-      "tags": ["Formal Methods", "SyGuS", "Z3 / CEGIS"],
+      "tags": [
+        "Formal Methods",
+        "SyGuS",
+        "Z3 / CEGIS"
+      ],
       "url": "https://github.com/phsadhankar/SyGuS-Syn",
       "points": [
         "Designed and implemented a minimal Syntax-Guided Synthesis (SyGuS) solver for Linear Integer Arithmetic (LIA) from scratch, incorporating a Counterexample-Guided Inductive Synthesis (CEGIS) loop.",
         "Integrated bottom-up program enumeration with SMT-based symbolic verification using the Z3 solver to automatically synthesize and validate integer programs from formal specifications.",
         "Evaluated the system across 69 benchmarks spanning 22 function families (arithmetic, conditional, and range functions), analyzing the impact of grammar complexity and search-space explosion on solver scalability."
-      ]
+      ],
+      "tex": {
+        "label": "Proposal (TeX)",
+        "path": "proposal.tex",
+        "rawUrl": "https://raw.githubusercontent.com/phsadhankar/SyGuS-Syn/main/proposal.tex",
+        "repoFileUrl": "https://github.com/phsadhankar/SyGuS-Syn/blob/main/proposal.tex",
+        "category": "cs.PL · Project Proposal",
+        "paperTitle": "Project Proposal: A Minimal CEGIS-Based SyGuS Solver",
+        "authors": "Pruthviraj Sadhankar",
+        "affiliation": "University of Kansas",
+        "date": "Spring 2026",
+        "abstract": "This project reimplements a symbolic program synthesizer from scratch focused on the Counterexample-Guided Inductive Synthesis (CEGIS) algorithm in its purest form for Syntax-Guided Synthesis (SyGuS) Linear Integer Arithmetic (LIA) benchmarks, combining bottom-up enumerative search over ASTs with Z3 SMT counterexample verification."
+      }
     }
   ],
   "schools": [
@@ -583,7 +653,7 @@
       "points": [
         "Honors: University Scholar, Honors Scholar, 4× Dean's List / Honor Roll.",
         "Awards: FFIT Certificate of Excellence, FAS Scholarship, HOA Recipient, 1st Place in ICPC State, 1st Place at IPC Hackathon.",
-        "Relevant Graduate-level Coursework: Quantum Algorithms, Software Modeling & Analysis, Program Synthesis."
+        "Relevant Graduate Coursework: Quantum Algorithms, Software Modeling & Analysis, Program Synthesis."
       ]
     },
     {
@@ -600,15 +670,50 @@
   "toolbox": [
     {
       "name": "Languages & Tools",
-      "items": ["Ruby", "Python", "R", "HTML", "CSS", "JavaScript", "TypeScript", "Java", "C", "C++", "C#", "Haskell", "Git", "Docker"]
+      "items": [
+        "Ruby",
+        "Python",
+        "R",
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "TypeScript",
+        "Java",
+        "C",
+        "C++",
+        "C#",
+        "Haskell",
+        "Git",
+        "Docker"
+      ]
     },
     {
       "name": "Quantum Computing",
-      "items": ["CUDA-Q", "CUDA", "ROCm", "Qiskit", "PennyLane", "ZYZ", "KAK", "QSD", "NumPy/SciPy", "TensorFlow", "PyTorch", "SymPy"]
+      "items": [
+        "CUDA-Q",
+        "CUDA",
+        "ROCm",
+        "Qiskit",
+        "PennyLane",
+        "ZYZ",
+        "KAK",
+        "QSD",
+        "NumPy/SciPy",
+        "TensorFlow",
+        "PyTorch",
+        "SymPy"
+      ]
     },
     {
       "name": "Formal Methods & Synthesis",
-      "items": ["Coq", "Lean", "Isabelle", "Z3 / SMT solving", "CEGIS", "Type- and effect-guided synthesis (RbSyn)"]
+      "items": [
+        "Coq",
+        "Lean",
+        "Isabelle",
+        "Z3 / SMT solving",
+        "CEGIS",
+        "Type- and effect-guided synthesis (RbSyn)"
+      ]
     }
   ],
   "software": [
@@ -616,98 +721,133 @@
       "name": "Q-Synth",
       "text": "Automated quantum circuit synthesis tool translating n × n unitaries and Boolean functions into optimized gate sequences via ZYZ Euler, KAK, and Quantum Shannon Decomposition.",
       "stack": "Python · PennyLane · SciPy",
-      "tags": ["quantum", "formal"],
+      "tags": [
+        "quantum",
+        "formal"
+      ],
       "url": "https://github.com/phsadhankar/Q-Synth"
     },
     {
       "name": "CosmicQ",
       "text": "Autonomous sounding-rocket payload (IREC) harvesting cosmic-ray/muon strikes for real-time One-Time Pad telemetry encryption and emulated satellite QKD downlinks.",
       "stack": "Python · Hardware",
-      "tags": ["quantum", "robotics"],
+      "tags": [
+        "quantum",
+        "robotics"
+      ],
       "url": "https://github.com/phsadhankar/Qubit-Command-Center"
     },
     {
       "name": "Neural Molecular Dynamics",
       "text": "Bridges static protein structure prediction and real-time physical simulation, aiming at the folding pathway and not only the final state.",
       "stack": "Python",
-      "tags": ["physics", "ml"],
+      "tags": [
+        "physics",
+        "ml"
+      ],
       "url": "https://github.com/phsadhankar/Neural-Molecular-Dynamics"
     },
     {
       "name": "SyGuS-Syn",
       "text": "Minimal Syntax-Guided Synthesis solver for Linear Integer Arithmetic using bottom-up enumeration and a Z3-backed CEGIS loop, benchmarked across 69 specs.",
       "stack": "Python · Z3",
-      "tags": ["formal"],
+      "tags": [
+        "formal"
+      ],
       "url": "https://github.com/phsadhankar/SyGuS-Syn"
     },
     {
       "name": "Say It to My Face",
       "text": "HRI study and experimental pipeline investigating whether a NAO robot's physical presence induces psychological bias in post-interaction survey responses.",
       "stack": "TeX · NAO",
-      "tags": ["research", "robotics"],
+      "tags": [
+        "research",
+        "robotics"
+      ],
       "url": "https://github.com/phsadhankar/say-it-to-my-face"
     },
     {
       "name": "Sequence Visualizer",
       "text": "Web tool for viewing DNA, RNA and protein alignments, with FASTA, Clustal, Phylip and SAM/BAM import.",
       "stack": "JavaScript",
-      "tags": ["web"],
+      "tags": [
+        "web"
+      ],
       "url": "https://github.com/phsadhankar/Sequence-Visualizer"
     },
     {
       "name": "Audio Clone",
       "text": "Hindi voice cloning with Coqui XTTS v2. The setup script finds an NVIDIA, AMD or CPU backend and installs the matching PyTorch.",
       "stack": "Python · PyTorch",
-      "tags": ["ml"],
+      "tags": [
+        "ml"
+      ],
       "url": "https://github.com/phsadhankar/Audio-Clone"
     },
     {
       "name": "ML Super App",
       "text": "Streamlit app for data analysis and causal analysis: upload a dataset, preprocess it, explore it, run regression and classification.",
       "stack": "Python · Streamlit",
-      "tags": ["ml", "web"],
+      "tags": [
+        "ml",
+        "web"
+      ],
       "url": "https://github.com/phsadhankar/ML-Super-app"
     },
     {
       "name": "Stock Trader",
       "text": "LSTM stock prediction and a trading bot behind a web interface.",
       "stack": "Python · LSTM",
-      "tags": ["ml"],
+      "tags": [
+        "ml"
+      ],
       "url": "https://github.com/phsadhankar/Stock-Trader"
     },
     {
       "name": "ProCraftersBot",
       "text": "A handful of Minecraft bots: PvP, bodyguards and printers that build for you.",
       "stack": "Node.js · Mineflayer",
-      "tags": ["games"],
+      "tags": [
+        "games"
+      ],
       "url": "https://github.com/ProCrafters-MC-Automation/ProCraftersBot"
     },
     {
       "name": "Mr. J",
       "text": "An LLM that automates repetitive Minecraft chores so the player can get on with the creative part.",
       "stack": "Node.js · Gemini API",
-      "tags": ["ml", "games"],
+      "tags": [
+        "ml",
+        "games"
+      ],
       "url": "https://devpost.com/software/mr-j-ikgsqr"
     },
     {
       "name": "Crescendo",
       "text": "Robot code for the 2024 FRC season, in Java.",
       "stack": "Java · WPILib",
-      "tags": ["robotics"],
+      "tags": [
+        "robotics"
+      ],
       "url": "https://github.com/phsadhankar/Crescendo"
     },
     {
       "name": "Writing APP",
       "text": "Like an IDE, but for writing.",
       "stack": "CSS",
-      "tags": ["web"],
+      "tags": [
+        "web"
+      ],
       "url": "https://github.com/phsadhankar/Writing-APP"
     },
     {
       "name": "Git Games",
       "text": "Live on GitHub Pages.",
       "stack": "JavaScript",
-      "tags": ["web", "games"],
+      "tags": [
+        "web",
+        "games"
+      ],
       "url": "https://phsadhankar.github.io/Git-Games/",
       "live": true
     },
@@ -715,20 +855,47 @@
       "name": "Clash Royale Deck Builder",
       "text": "Build and compare decks. Live on GitHub Pages.",
       "stack": "JavaScript",
-      "tags": ["web", "games"],
+      "tags": [
+        "web",
+        "games"
+      ],
       "url": "https://1procrafters.github.io/Clash-Royale-Deck-Builder/",
       "live": true
     }
   ],
   "filters": [
-    ["all", "All"],
-    ["physics", "Physics"],
-    ["quantum", "Quantum"],
-    ["formal", "Formal methods"],
-    ["ml", "ML"],
-    ["robotics", "Robotics"],
-    ["web", "Web"],
-    ["games", "Games"]
+    [
+      "all",
+      "All"
+    ],
+    [
+      "physics",
+      "Physics"
+    ],
+    [
+      "quantum",
+      "Quantum"
+    ],
+    [
+      "formal",
+      "Formal methods"
+    ],
+    [
+      "ml",
+      "ML"
+    ],
+    [
+      "robotics",
+      "Robotics"
+    ],
+    [
+      "web",
+      "Web"
+    ],
+    [
+      "games",
+      "Games"
+    ]
   ],
   "games": [
     {

@@ -98,6 +98,267 @@
         if (iframe) fit($(".frame", livePlate), iframe);
     });
 
+    /* ---------- arXiv-style project paper / PDF modal ---------- */
+
+    const docModal = $("#doc-modal");
+    const docBody = $("#doc-body");
+    const docBadge = $("#doc-badge");
+    const docTitleEl = $("#doc-modal-title");
+    const docTabAbs = $("#doc-tab-abs");
+    const docTabReader = $("#doc-tab-reader");
+    const docGithubLink = $("#doc-github-link");
+    const docDownloadLink = $("#doc-download-link");
+    const docCache = new Map();
+
+    let activeDocState = null;
+
+    function getProjectDocMeta(p) {
+        if (p?.pdf) return { type: "pdf", meta: p.pdf };
+        if (p?.tex) return { type: "tex", meta: p.tex };
+        return null;
+    }
+
+    function renderTexToHtml(tex) {
+        const cleanMath = (s) =>
+            s
+                .replace(/\\rightarrow/g, "→")
+                .replace(/\\in/g, "∈")
+                .replace(/\\ge/g, "≥")
+                .replace(/\\le/g, "≤")
+                .replace(/\$([^$]+)\$/g, "<code>$1</code>");
+
+        const formatInline = (raw) => {
+            let s = esc(raw);
+            s = s.replace(/\\textbf\{([^{}]+)\}/g, "<strong>$1</strong>");
+            s = s.replace(/\\(?:textit|emph)\{([^{}]+)\}/g, "<em>$1</em>");
+            s = s.replace(/\\texttt\{([^{}]+)\}/g, "<code>$1</code>");
+            s = cleanMath(s);
+            s = s.replace(/\\\\/g, "<br />");
+            return s;
+        };
+
+        const bodyMatch = tex.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/);
+        let body = bodyMatch ? bodyMatch[1] : tex;
+        body = body.replace(/\\title\{[^{}]*\}/g, "").replace(/\\date\{[^{}]*\}/g, "").replace(/\\maketitle/g, "");
+
+        const blocks = [];
+        const lines = body.split(/\r?\n/);
+        let para = [];
+        let inList = false;
+        let inCenter = false;
+
+        const flushPara = () => {
+            if (!para.length) return;
+            const joined = para.join(" ").trim();
+            if (joined) blocks.push(`<p>${formatInline(joined)}</p>`);
+            para = [];
+        };
+
+        lines.forEach((line) => {
+            const t = line.trim();
+            const sec = t.match(/^\\section\*?\{(.+)\}$/);
+            const sub = t.match(/^\\subsection\*?\{(.+)\}$/);
+            if (sec) {
+                flushPara();
+                blocks.push(`<h3>${formatInline(sec[1])}</h3>`);
+                return;
+            }
+            if (sub) {
+                flushPara();
+                blocks.push(`<h4>${formatInline(sub[1])}</h4>`);
+                return;
+            }
+            if (t === "\\begin{itemize}") {
+                flushPara();
+                inList = true;
+                blocks.push("<ul>");
+                return;
+            }
+            if (t === "\\end{itemize}") {
+                flushPara();
+                inList = false;
+                blocks.push("</ul>");
+                return;
+            }
+            if (inList && t.startsWith("\\item")) {
+                blocks.push(`<li>${formatInline(t.replace(/^\\item\s*/, ""))}</li>`);
+                return;
+            }
+            if (t === "\\begin{center}") {
+                flushPara();
+                inCenter = true;
+                blocks.push('<div class="doc-tex-center">');
+                return;
+            }
+            if (t === "\\end{center}") {
+                flushPara();
+                inCenter = false;
+                blocks.push("</div>");
+                return;
+            }
+            if (inCenter) {
+                if (t) blocks.push(`<span>${formatInline(t)}</span>`);
+                return;
+            }
+            if (!t) {
+                flushPara();
+                return;
+            }
+            para.push(t);
+        });
+        flushPara();
+        return blocks.join("\n");
+    }
+
+    function syncDocTabs(mode, docType) {
+        const isAbs = mode === "abs";
+        docTabAbs.setAttribute("aria-selected", String(isAbs));
+        docTabReader.setAttribute("aria-selected", String(!isAbs));
+        docTabReader.textContent = docType === "pdf" ? "PDF" : "Proposal (TeX)";
+    }
+
+    function renderDocAbs(p, doc) {
+        const { type, meta } = doc;
+        const subjects = (p.tags || []).join("; ");
+        docBody.innerHTML = `
+          <div class="doc-abs">
+            <div class="doc-abs-main">
+              <div class="doc-arxiv-kicker">${esc(meta.category || "Research Project")}</div>
+              <h2 class="doc-arxiv-title">${esc(meta.paperTitle || p.title)}</h2>
+              <p class="doc-arxiv-authors">${esc(meta.authors || "Pruthviraj Sadhankar")}</p>
+              ${meta.affiliation ? `<p class="doc-arxiv-affil">${esc(meta.affiliation)}</p>` : ""}
+              <p class="doc-arxiv-date">Date: ${esc(meta.date || p.when)} · Source: <code>${esc(meta.path)}</code></p>
+              <blockquote class="doc-arxiv-abstract">
+                <strong>Abstract:</strong> ${esc(meta.abstract || p.points.join(" "))}
+              </blockquote>
+              ${subjects ? `<p class="doc-arxiv-subjects"><strong>Subjects:</strong> ${esc(subjects)}</p>` : ""}
+            </div>
+            <aside class="doc-abs-side">
+              <div class="doc-access-box">
+                <div class="doc-access-head">Access Paper</div>
+                <button type="button" class="doc-access-primary" id="doc-abs-open-reader">
+                  ${type === "pdf" ? "Read PDF Inline →" : "Read Proposal (TeX) →"}
+                </button>
+                <a href="${esc(meta.repoFileUrl || p.url)}" target="_blank" rel="noopener">View File on GitHub ↗</a>
+                ${type === "pdf" ? `<a href="${esc(meta.rawUrl)}" target="_blank" rel="noopener" download>Download Raw PDF ↗</a>` : ""}
+                <a href="${esc(p.url)}" target="_blank" rel="noopener">Project Repository ↗</a>
+              </div>
+              <div class="doc-access-meta">
+                <span>Repository Path</span>
+                <code>${esc(meta.path)}</code>
+              </div>
+            </aside>
+          </div>
+        `;
+        $("#doc-abs-open-reader")?.addEventListener("click", () => {
+            if (!activeDocState) return;
+            openProjectDoc(activeDocState.projIdx, type === "pdf" ? "pdf" : "reader");
+        });
+    }
+
+    async function renderDocReader(p, doc) {
+        const { type, meta } = doc;
+        const reqKey = `${activeDocState.projIdx}:${type}`;
+
+        if (docCache.has(meta.rawUrl)) {
+            const cached = docCache.get(meta.rawUrl);
+            if (type === "pdf") {
+                docBody.innerHTML = `<iframe class="doc-pdf-frame" src="${cached}#view=FitH" title="${esc(meta.paperTitle || p.title)}"></iframe>`;
+            } else {
+                docBody.innerHTML = `<div class="doc-tex-wrap"><div class="doc-tex-note">Rendered live from <code>${esc(meta.path)}</code> in <a href="${esc(meta.repoFileUrl)}" target="_blank" rel="noopener">GitHub repository ↗</a></div><article class="doc-tex-article">${cached}</article></div>`;
+            }
+            return;
+        }
+
+        docBody.innerHTML = `
+          <div class="doc-loading">
+            <span class="doc-spinner" aria-hidden="true"></span>
+            <p>Fetching <code>${esc(meta.path)}</code> from GitHub…</p>
+          </div>`;
+
+        try {
+            const res = await fetch(meta.rawUrl);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            if (type === "pdf") {
+                const buf = await res.arrayBuffer();
+                const blob = new Blob([buf], { type: "application/pdf" });
+                const blobUrl = URL.createObjectURL(blob);
+                docCache.set(meta.rawUrl, blobUrl);
+                if (!activeDocState || `${activeDocState.projIdx}:${activeDocState.doc.type}` !== reqKey || activeDocState.mode === "abs") return;
+                docBody.innerHTML = `<iframe class="doc-pdf-frame" src="${blobUrl}#view=FitH" title="${esc(meta.paperTitle || p.title)}"></iframe>`;
+            } else {
+                const tex = await res.text();
+                const html = renderTexToHtml(tex);
+                docCache.set(meta.rawUrl, html);
+                if (!activeDocState || `${activeDocState.projIdx}:${activeDocState.doc.type}` !== reqKey || activeDocState.mode === "abs") return;
+                docBody.innerHTML = `<div class="doc-tex-wrap"><div class="doc-tex-note">Rendered live from <code>${esc(meta.path)}</code> in <a href="${esc(meta.repoFileUrl)}" target="_blank" rel="noopener">GitHub repository ↗</a></div><article class="doc-tex-article">${html}</article></div>`;
+            }
+        } catch (err) {
+            if (!activeDocState || activeDocState.mode === "abs") return;
+            docBody.innerHTML = `
+              <div class="doc-error">
+                <p>Unable to load inline preview (${esc(err.message)}).</p>
+                <a class="cta-link" href="${esc(meta.repoFileUrl || meta.rawUrl)}" target="_blank" rel="noopener">Open directly on GitHub ↗</a>
+              </div>`;
+        }
+    }
+
+    function openProjectDoc(projIdx, mode = "pdf") {
+        const p = PROJECTS[projIdx];
+        if (!p || !docModal) return;
+        const doc = getProjectDocMeta(p);
+        if (!doc) return;
+
+        const normalizedMode = mode === "abs" ? "abs" : doc.type === "pdf" ? "pdf" : "reader";
+        activeDocState = { projIdx, doc, mode: normalizedMode };
+
+        docBadge.textContent = doc.meta.category || (doc.type === "pdf" ? "PDF" : "TeX");
+        docTitleEl.textContent = doc.meta.paperTitle || p.title;
+        docGithubLink.href = doc.meta.repoFileUrl || p.url;
+        docDownloadLink.href = doc.meta.rawUrl;
+        docDownloadLink.textContent = doc.type === "pdf" ? "Raw PDF ↗" : "Raw TeX ↗";
+        syncDocTabs(normalizedMode, doc.type);
+
+        document.body.classList.add("locked");
+        docModal.setAttribute("aria-hidden", "false");
+        docModal.classList.add("open");
+
+        if (normalizedMode === "abs") {
+            renderDocAbs(p, doc);
+        } else {
+            renderDocReader(p, doc);
+        }
+    }
+
+    function closeDocModal() {
+        if (!docModal || !docModal.classList.contains("open")) return;
+        docModal.classList.remove("open");
+        docModal.setAttribute("aria-hidden", "true");
+        activeDocState = null;
+        if (!$("#viewer")?.classList.contains("open")) {
+            document.body.classList.remove("locked");
+        }
+    }
+
+    docTabAbs?.addEventListener("click", () => {
+        if (!activeDocState) return;
+        openProjectDoc(activeDocState.projIdx, "abs");
+    });
+    docTabReader?.addEventListener("click", () => {
+        if (!activeDocState) return;
+        openProjectDoc(activeDocState.projIdx, activeDocState.doc.type === "pdf" ? "pdf" : "reader");
+    });
+    $("#doc-close")?.addEventListener("click", closeDocModal);
+    $("#doc-backdrop")?.addEventListener("click", closeDocModal);
+
+    function handleDocTriggerClick(e) {
+        const btn = e.target.closest("[data-doc-idx]");
+        if (!btn) return;
+        const idx = Number(btn.dataset.docIdx);
+        const mode = btn.dataset.docMode || "pdf";
+        openProjectDoc(idx, mode);
+    }
+
     /* ---------- view switching & rendering ---------- */
 
     let activeSheetId = "";
@@ -170,7 +431,24 @@
       </article>`;
     }
 
+    function projectActionButtons(p, projIdx) {
+        const doc = getProjectDocMeta(p);
+        const parts = [];
+        if (doc) {
+            const readerMode = doc.type === "pdf" ? "pdf" : "reader";
+            parts.push(
+                `<button type="button" class="pub-ext proj-doc-btn" data-doc-idx="${projIdx}" data-doc-mode="${readerMode}">${esc(doc.meta.label || (doc.type === "pdf" ? "Read Paper (PDF)" : "Proposal (TeX)"))}</button>`,
+                `<button type="button" class="pub-ext pub-ext--ghost proj-doc-btn" data-doc-idx="${projIdx}" data-doc-mode="abs" title="arXiv-style Abstract &amp; Metadata">abs</button>`
+            );
+        }
+        if (p.url) {
+            parts.push(`<a class="pub-ext pub-ext--ghost" href="${esc(p.url)}" target="_blank" rel="noopener">GitHub ↗</a>`);
+        }
+        return parts.length ? `<div class="proj-actions">${parts.join("")}</div>` : "";
+    }
+
     function renderProjectEntry(p) {
+        const projIdx = PROJECTS.indexOf(p);
         const tagHtml = (p.tags || []).map((t) => `<span class="tag-chip">${esc(t)}</span>`).join("");
         return `
       <article class="entry${p.current ? " is-current" : ""}">
@@ -186,6 +464,7 @@
           }</h4>
           ${tagHtml ? `<div class="tag-row">${tagHtml}</div>` : ""}
           <ul>${p.points.map((pt) => `<li>${esc(pt)}</li>`).join("")}</ul>
+          ${projectActionButtons(p, projIdx)}
         </div>
       </article>`;
     }
@@ -232,8 +511,9 @@
             .join("");
 
         const projectsHtml = activeProjects
-            .map(
-                (p) => `
+            .map((p) => {
+                const projIdx = PROJECTS.indexOf(p);
+                return `
           <article class="current-card">
             <div class="current-card-meta">
               <span class="current-tag">Project</span>
@@ -246,8 +526,9 @@
             }</h4>
             <div class="tag-row">${(p.tags || []).map((t) => `<span class="tag-chip">${esc(t)}</span>`).join("")}</div>
             <p class="current-desc">${esc(p.points[0] || "")}</p>
-          </article>`
-            )
+            ${projectActionButtons(p, projIdx)}
+          </article>`;
+            })
             .join("");
 
         body.innerHTML = `
@@ -274,6 +555,9 @@
           </div>
         `;
     }
+
+    $("#currently-body")?.addEventListener("click", handleDocTriggerClick);
+    $("#rec-body")?.addEventListener("click", handleDocTriggerClick);
 
     function renderPublications() {
         if (activeSheetId === "publications" && document.body.dataset.view === "publications") return;
@@ -757,7 +1041,9 @@
         if (!viewer.classList.contains("open")) return;
         viewer.classList.remove("open");
         viewer.setAttribute("aria-hidden", "true");
-        document.body.classList.remove("locked");
+        if (!docModal?.classList.contains("open")) {
+            document.body.classList.remove("locked");
+        }
         closeTimer = setTimeout(() => {
             vframe.src = "about:blank";
             current = -1;
@@ -816,6 +1102,10 @@
     $("#v-next").addEventListener("click", () => go(1));
 
     function key(k) {
+        if (k === "Escape" && docModal?.classList.contains("open")) {
+            closeDocModal();
+            return;
+        }
         if (!viewer.classList.contains("open")) return;
         if (k === "Escape") $("#v-close").click();
         if (k === "ArrowLeft") go(-1);
