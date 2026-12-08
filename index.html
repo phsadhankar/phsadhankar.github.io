@@ -28,7 +28,8 @@
       </div>
       <nav class="pad-nav" aria-label="Sections">
         <a href="#atlas" data-home>Atlas</a>
-        <a href="#record" data-home>Record</a>
+        <a href="#publications">Publications</a>
+        <a href="#record">Record</a>
         <a href="#software">Software</a>
         <a href="#games">Games</a>
         <a href="#contact">Contact</a>
@@ -42,7 +43,7 @@
           <span>Sadhankar</span>
         </h1>
 
-        <p class="roles">
+        <p class="roles" id="hero-roles">
           Mathematics · Physics<br />
           Quantum · Formal methods<br />
           University of Kansas
@@ -52,20 +53,23 @@
           <dl>
             <dt>Given</dt>
             <dd>
-              <ol>
+              <ol id="hero-given">
                 <li>
                   An undergraduate in computer science at the University of
-                  Kansas, honors track, class of 2027.
+                  Kansas, honors track, class of May 2027 (GPA 3.90).
                 </li>
                 <li>
-                  A researcher working across formal verification in Rocq,
-                  syntax-guided program synthesis, and quantum circuit compilation.
+                  A researcher in formal attestation &amp; security protocols at KU I2S,
+                  and hybrid quantum-classical PDE solvers (QSVD/QSVT) at KUARQ.
                 </li>
                 <li>
-                  The software lead for KUbeSat: more than ten engineers
-                  writing flight software for a satellite.
+                  President &amp; software team lead for KUbeSat, directing avionics
+                  flight software, grants, and a team of more than ten engineers.
                 </li>
-                <li>A habit of turning proofs, operators, and equations into interactive labs.</li>
+                <li>
+                  Author of five peer-reviewed papers and conference presentations
+                  across ITC, SC26, IEEE QCE26, Algorithms, and QCUF.
+                </li>
               </ol>
             </dd>
           </dl>
@@ -74,7 +78,7 @@
             <dd>Something hard to build next.</dd>
             <dt class="ans">Answer</dt>
             <dd>
-              <a class="answer" href="mailto:pruthviraj.sadhankar@gmail.com"
+              <a class="answer" id="hero-answer" href="mailto:pruthviraj.sadhankar@gmail.com"
                 >pruthviraj.sadhankar@gmail.com</a
               >
             </dd>
@@ -108,22 +112,19 @@
         </div>
       </section>
 
-      <section class="sheet home-only" id="record">
-        <aside class="rail">
+      <section class="sheet home-only" id="currently">
+        <aside class="rail" id="currently-rail">
           <span class="sec-no">§2</span>
-          <h2>Record</h2>
-          <p>Where the hours went.</p>
+          <h2>Currently</h2>
+          <p>Active research appointments, satellite flight engineering, and ongoing systems work.</p>
           <p class="more">
-            <a href="#software">Open software archive (15 repos) ↗</a>
+            <a href="#record">Full record &amp; toolbox ↗</a>
+          </p>
+          <p class="more">
+            <a href="#publications">Publications &amp; posters ↗</a>
           </p>
         </aside>
-        <div class="body">
-          <div class="entries" id="experience"></div>
-          <h3 class="sub">Education</h3>
-          <div class="entries" id="education"></div>
-          <h3 class="sub">Toolbox</h3>
-          <div class="sets" id="sets"></div>
-        </div>
+        <div class="body" id="currently-body"></div>
       </section>
 
       <section class="sub-only discipline-wrap" id="discipline-view" aria-live="polite">
@@ -134,6 +135,28 @@
         <div class="sheet discipline-sheet">
           <aside class="rail" id="sub-rail"></aside>
           <div class="body" id="sub-body"></div>
+        </div>
+      </section>
+
+      <section class="publications-only discipline-wrap" id="publications-view" aria-live="polite">
+        <div class="crumb-bar">
+          <a class="crumb-back" href="#top">← Index Sheet</a>
+          <span class="software-kicker">Peer-Reviewed Papers &amp; Conference Posters · ORCID 0009-0009-6482-9401</span>
+        </div>
+        <div class="sheet discipline-sheet">
+          <aside class="rail" id="pub-rail"></aside>
+          <div class="body" id="pub-body"></div>
+        </div>
+      </section>
+
+      <section class="record-only discipline-wrap" id="record-view" aria-live="polite">
+        <div class="crumb-bar">
+          <a class="crumb-back" href="#top">← Index Sheet</a>
+          <span class="software-kicker">Curriculum Vitae · Research, Projects, Education &amp; Technical Skills</span>
+        </div>
+        <div class="sheet discipline-sheet">
+          <aside class="rail" id="rec-rail"></aside>
+          <div class="body" id="rec-body"></div>
         </div>
       </section>
 
@@ -170,6 +193,7 @@
       <div class="qed" aria-hidden="true">Q.E.D.<i></i></div>
       <div class="end-links">
         <a href="mailto:pruthviraj.sadhankar@gmail.com">pruthviraj.sadhankar@gmail.com</a>
+        <a href="https://orcid.org/0009-0009-6482-9401" target="_blank" rel="noopener">ORCID 0009-0009-6482-9401</a>
         <a href="https://github.com/phsadhankar" target="_blank" rel="noopener">github.com/phsadhankar</a>
         <a
           href="https://linkedin.com/in/pruthviraj-sadhankar-a39063253/"
@@ -200,7 +224,6 @@
       <p class="v-hint">Drag panels · – folds · H hides · ← → switch · Esc closes</p>
     </div>
 
-    <script src="./js/data.js"></script>
     <script src="./js/grid.js"></script>
     <script src="./js/site.js"></script>
     <script src="./js/atlas.js"></script>

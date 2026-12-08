@@ -1,0 +1,818 @@
+{
+  "profile": {
+    "name": "Pruthviraj Sadhankar",
+    "location": "Lawrence, KS",
+    "email": "pruthviraj.sadhankar@gmail.com",
+    "orcid": "0009-0009-6482-9401",
+    "orcidUrl": "https://orcid.org/0009-0009-6482-9401",
+    "github": "https://github.com/phsadhankar",
+    "linkedin": "https://linkedin.com/in/pruthviraj-sadhankar-a39063253/",
+    "heroRoles": [
+      "Mathematics · Physics",
+      "Quantum · Formal methods",
+      "University of Kansas"
+    ],
+    "given": [
+      "An undergraduate in computer science at the University of Kansas, honors track, class of May 2027 (GPA 3.90).",
+      "A researcher in formal attestation & security protocols at KU I2S, and hybrid quantum-classical PDE solvers (QSVD/QSVT) at KUARQ.",
+      "President & software team lead for KUbeSat, directing avionics flight software, grants, and a team of more than ten engineers.",
+      "Author of five peer-reviewed papers and conference presentations across ITC, SC26, IEEE QCE26, Algorithms, and QCUF."
+    ]
+  },
+  "disciplines": [
+    {
+      "id": "math",
+      "roman": "I",
+      "sym": "∮",
+      "name": "Mathematics",
+      "tagline": "Transforms, analytic number theory, conformal planes & geometry",
+      "eq": "ζ(s) = ∑ n^(−s)  ·  F(ω) = ∫ f(t)e^(−iωt)dt",
+      "desc": "Eight interactive notebooks from scratch in plain JavaScript spanning signal transforms, complex mappings, analytic number theory, and open geometric problems.",
+      "softTags": [],
+      "branches": [
+        {
+          "id": "signals",
+          "name": "Signal processing",
+          "sims": [
+            {
+              "slug": "fourier",
+              "title": "Fourier transform",
+              "eq": "F(ω) = ∫ f(t) e^(−iωt) dt",
+              "note": "Three sines you can tune, the signal they add up to, and the spectrum that gives them away.",
+              "span": 4,
+              "ar": "1 / 1"
+            },
+            {
+              "slug": "laplace",
+              "title": "Laplace transform",
+              "eq": "F(s) = ∫₀^∞ f(t) e^(−st) dt",
+              "note": "Fourier with a damping knob. Move into complex frequency s = σ + iω and read the signal off the s-plane.",
+              "span": 4,
+              "ar": "1 / 1",
+              "dy": 64
+            },
+            {
+              "slug": "wavelet",
+              "title": "Wavelet transform",
+              "eq": "W(a,b) = a^(−½) ∫ f(t) ψ*((t−b)/a) dt",
+              "note": "Time and frequency at once. Morlet, Mexican hat, Haar, Daubechies, and a chirp to test them on.",
+              "span": 4,
+              "ar": "1 / 1",
+              "dy": 128
+            }
+          ]
+        },
+        {
+          "id": "complex-geom",
+          "name": "Complex analysis & geometry",
+          "sims": [
+            {
+              "slug": "conformal",
+              "title": "Conformal mapping",
+              "eq": "w = f(z),  ∂u/∂x = ∂v/∂y",
+              "note": "Two planes side by side. Pick w = f(z) and watch a grid of right angles survive the trip.",
+              "span": 6,
+              "ar": "16 / 10"
+            },
+            {
+              "slug": "inscribed-square",
+              "title": "Inscribed square",
+              "eq": "∀ closed curve ∃ four points forming a square",
+              "note": "Still open for general curves. Draw one and let the diagonal-midpoint search find squares on it.",
+              "span": 6,
+              "ar": "16 / 10",
+              "dy": 56
+            }
+          ]
+        },
+        {
+          "id": "number-prob",
+          "name": "Number theory, probability & fractals",
+          "sims": [
+            {
+              "slug": "riemann-zeta",
+              "title": "Riemann zeta critical strip",
+              "eq": "ζ(s) = (1 − 2^(1−s))⁻¹ ∑ (−1)^(n−1) n^(−s)",
+              "note": "Borwein-accelerated η(s) → ζ(s) spiral on the critical strip paired with the Hardy Z(t) trace and non-trivial zeros γₙ.",
+              "span": 4,
+              "ar": "1 / 1"
+            },
+            {
+              "slug": "monte-carlo",
+              "title": "Monte Carlo π",
+              "eq": "π ≈ 4 · inside / total",
+              "note": "Throw darts at a square and count the ones that land in the circle. Up to a million points, converging at O(1/√n).",
+              "span": 4,
+              "ar": "1 / 1",
+              "dy": 64
+            },
+            {
+              "slug": "mandelbrot",
+              "title": "Mandelbrot explorer",
+              "eq": "z → z² + c,  z₀ = 0",
+              "note": "Zoom into the boundary of the set of c for which the orbit stays bounded. Five ink and contour views.",
+              "span": 4,
+              "ar": "1 / 1",
+              "dy": 128
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "physics",
+      "roman": "II",
+      "sym": "∇×u",
+      "name": "Physics",
+      "tagline": "Continuum fluids, Lagrangian chaos & variational mechanics",
+      "eq": "∂u/∂t + (u·∇)u = −∇p/ρ + ν∇²u  ·  δ∫L dt = 0",
+      "desc": "Seven dynamical simulations covering incompressible Navier–Stokes, vorticity cascades, potential flows, Lagrangian double pendulums, brachistochrone variational optima, and PDE fields, alongside Neural Molecular Dynamics.",
+      "softTags": ["physics"],
+      "branches": [
+        {
+          "id": "fluids",
+          "name": "Fluid mechanics",
+          "sims": [
+            {
+              "slug": "navier-stokes",
+              "title": "Navier–Stokes solver",
+              "eq": "∂u/∂t + (u·∇)u = −∇p/ρ + ν∇²u + f",
+              "note": "Incompressible flow on a grid. Semi-Lagrangian advection, then a pressure projection keeps it divergence-free. Drag to stir.",
+              "span": 7,
+              "ar": "16 / 10"
+            },
+            {
+              "slug": "turbulence",
+              "title": "Turbulent vortices",
+              "eq": "E(k) ∝ k^(−5/3)",
+              "note": "Vortices stretching and dissipating across scales, with live readouts for energy and enstrophy. Click to add one.",
+              "span": 5,
+              "ar": "4 / 5",
+              "dy": 56
+            },
+            {
+              "slug": "complex-flow",
+              "title": "Complex flow field",
+              "eq": "F(z) = U (z + R²/z)",
+              "note": "Potential flows built from complex functions: uniform, source, vortex, dipole, corner, and flow around a cylinder.",
+              "span": 8,
+              "start": 3,
+              "ar": "16 / 10"
+            }
+          ]
+        },
+        {
+          "id": "mechanics",
+          "name": "Lagrangian & field dynamics",
+          "sims": [
+            {
+              "slug": "double-pendulum",
+              "title": "Double pendulum & phase space",
+              "eq": "d/dt (∂L/∂θ̇ᵢ) − ∂L/∂θᵢ = 0",
+              "note": "Twin Lagrangian pendulums separated by δθ₀ = 10⁻³ rad diverging via RK4, plotted beside their (θ₂, ω₂) phase portrait.",
+              "span": 6,
+              "ar": "16 / 10"
+            },
+            {
+              "slug": "brachistochrone",
+              "title": "Brachistochrone & tautochrone",
+              "eq": "T[y] = ∫ √((1 + y'²) / 2gy) dx",
+              "note": "Euler–Lagrange's fastest descent curve. Race beads down the cycloid, parabola, line, or drag your own spline.",
+              "span": 6,
+              "ar": "16 / 10",
+              "dy": 56
+            },
+            {
+              "slug": "pde-solver",
+              "title": "PDE solver",
+              "eq": "∂u/∂t = α∇²u",
+              "note": "Heat, wave, Laplace, Poisson and reaction–diffusion by finite differences, with three kinds of boundary.",
+              "span": 7,
+              "ar": "16 / 10"
+            },
+            {
+              "slug": "lorenz",
+              "title": "Lorenz attractor",
+              "eq": "dx/dt = σ(y − x)",
+              "note": "Deterministic chaos in three equations. Add particles that start almost together and watch them part ways.",
+              "span": 5,
+              "ar": "4 / 5",
+              "dy": 56
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quantum",
+      "roman": "III",
+      "sym": "⟨ψ|",
+      "name": "Quantum",
+      "tagline": "Optical Bloch control, Bell nonlocality, quantum walks & search",
+      "eq": "iℏ ∂ψ/∂t = Ĥψ  ·  dr/dt = Ω_eff × r − γr_⊥  ·  S ≤ 2√2",
+      "desc": "Six interactive quantum mechanics and quantum computation labs covering optical Bloch dynamics, SU(2) gate synthesis, wavepacket tunneling, Bell CHSH violation, discrete quantum walks, and Grover search.",
+      "softTags": ["quantum"],
+      "branches": [
+        {
+          "id": "quantum-control",
+          "name": "Coherent control, gates & tunneling",
+          "sims": [
+            {
+              "slug": "rabi-ramsey",
+              "title": "Rabi & optical Bloch dynamics",
+              "eq": "dr/dt = Ω_eff × r − γ(r_x, r_y, 0)",
+              "note": "Driven two-level atom integrated via RK4 showing Bloch precession spirals, excited population P(|1⟩, t), and resonance profile.",
+              "span": 6,
+              "ar": "16 / 10"
+            },
+            {
+              "slug": "bloch-gates",
+              "title": "Bloch sphere & gate composer",
+              "eq": "|ψ⟩ = cos(θ/2)|0⟩ + e^(iφ) sin(θ/2)|1⟩",
+              "note": "Compose single-qubit SU(2) gates (H, X, Y, Z, S, T, Rx, Ry), trace Bloch geodesics, and simplify circuits via exact identities.",
+              "span": 6,
+              "ar": "16 / 10",
+              "dy": 56
+            },
+            {
+              "slug": "wavepacket",
+              "title": "Schrödinger wavepacket tunneling",
+              "eq": "iℏ ∂ψ/∂t = [−(ℏ²/2m)∂²/∂x² + V(x)] ψ",
+              "note": "Unitary Crank–Nicolson integrator conserving ∫|ψ|²dx = 1 across single barriers, resonant double barriers, and harmonic wells.",
+              "span": 8,
+              "start": 3,
+              "ar": "16 / 10"
+            }
+          ]
+        },
+        {
+          "id": "quantum-info",
+          "name": "Entanglement, walks & amplitude amplification",
+          "sims": [
+            {
+              "slug": "entanglement-bell",
+              "title": "Bell pairs & CHSH witness",
+              "eq": "S = |E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′)| ≤ 2√2",
+              "note": "Emit entangled photon pairs into draggable Alice & Bob polarizer dials and breach the classical Bell limit S = 2.",
+              "span": 6,
+              "ar": "16 / 10"
+            },
+            {
+              "slug": "quantum-walk",
+              "title": "Quantum vs classical walk",
+              "eq": "U = S · (C ⊗ I)  ⇒  σ_Q ∝ t vs σ_C ∝ √t",
+              "note": "48-trajectory coin-shift walk demonstrating quadratic ballistic spread and collapse back to binomial diffusion under decoherence.",
+              "span": 6,
+              "ar": "16 / 10",
+              "dy": 56
+            },
+            {
+              "slug": "grover",
+              "title": "Grover amplitude amplification",
+              "eq": "U_s · U_ω  ⇒  k_opt = ⌊(π/4) √N⌋",
+              "note": "Step through oracle phase flips and inversion about the mean inside the (|s'⟩, |w⟩) subspace alongside live basis amplitudes.",
+              "span": 8,
+              "start": 3,
+              "ar": "16 / 10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formal",
+      "roman": "IV",
+      "sym": "⊢",
+      "name": "Formal Methods",
+      "tagline": "Abstract domains, CTL wavefronts, CDCL graphs & automata",
+      "eq": "X_{n+1} = X_n ▽ T♯(X_n)  ·  AG ¬bad  ·  Γ ⊢ e : τ",
+      "desc": "Seven programming languages, formal verification, and automata labs combining live kinetic abstract interpretation, Kripke model checking, CDCL SAT conflict graphs, λ-calculus, SyGuS synthesis, Hoare logic, and Life-in-Life cellular automata.",
+      "softTags": ["formal"],
+      "branches": [
+        {
+          "id": "kinetic-verif",
+          "name": "Kinetic verification & solver geometry",
+          "sims": [
+            {
+              "slug": "abstract-interp",
+              "title": "Abstract interpretation & widening",
+              "eq": "X_{n+1} = X_n ▽ T♯(X_n)  ·  Safe ⇔ X_∞ ∩ Err = ∅",
+              "note": "Concrete execution trails stream through phase space while Box and Octagon envelopes widen, narrow, and race a hazard region.",
+              "span": 6,
+              "ar": "16 / 10"
+            },
+            {
+              "slug": "model-checker",
+              "title": "Model checking & CTL wavefronts",
+              "eq": "AG φ ≡ ¬EF ¬φ  ·  AF φ ≡ μZ.(φ ∨ AX Z)",
+              "note": "Transition tokens stream across concurrent Kripke structures while BFS reachability rings and race-bug counterexample lassos orbit.",
+              "span": 6,
+              "ar": "16 / 10",
+              "dy": 56
+            },
+            {
+              "slug": "sat-cdcl",
+              "title": "CDCL SAT solver & 1-UIP graph",
+              "eq": "Decide → BCP → Conflict ⇒ 1-UIP Learn → Backjump",
+              "note": "Live boolean propagation cascades and vermilion 1-UIP conflict cuts learning clauses on 4-Queens, K₄ 3-coloring, and PHP³₄.",
+              "span": 8,
+              "start": 3,
+              "ar": "16 / 10"
+            }
+          ]
+        },
+        {
+          "id": "pl-semantics",
+          "name": "Semantics, synthesis & axiomatic proofs",
+          "sims": [
+            {
+              "slug": "lambda-calc",
+              "title": "λ-Calculus & Algorithm W",
+              "eq": "(λx. M) N →β [x := N] M · Γ ⊢ e : τ",
+              "note": "Capture-avoiding β-reducer over ASTs under Normal or Applicative order, paired with live Hindley–Milner type inference.",
+              "span": 6,
+              "ar": "16 / 10"
+            },
+            {
+              "slug": "program-synth",
+              "title": "SyGuS bottom-up & CEGIS",
+              "eq": "sig(e) = [e(I₁), …, e(Iₖ)]",
+              "note": "Enumerates ASTs by height with Observational Equivalence pruning and counterexample-guided verification until ∃e satisfying all specs.",
+              "span": 6,
+              "ar": "16 / 10",
+              "dy": 56
+            },
+            {
+              "slug": "hoare-proof",
+              "title": "Hoare logic & wp verifier",
+              "eq": "P ⇒ I  ·  (I ∧ B) ⇒ wp(C, I)  ·  (I ∧ ¬B) ⇒ Q",
+              "note": "Discharges verification conditions for loop invariants on a state manifold, or lets you inject bugs to inspect failing counterexamples.",
+              "span": 8,
+              "start": 3,
+              "ar": "16 / 10"
+            }
+          ]
+        },
+        {
+          "id": "automata-ca",
+          "name": "Automata & universal computation",
+          "sims": [
+            {
+              "slug": "cellular-automata",
+              "title": "Cellular automata & Life-in-Life",
+              "eq": "s_i^{t+1} = δ(s_i^t, N(i))  ·  Meta B3/S23 ∈ Micro B3/S23",
+              "note": "Conway's Game of Life, a hierarchical Life-in-Life metapixel running macro B3/S23 over real B3/S23 glider waveguides, Wireworld, Brian's Brain, 1D rules, and a custom rule studio you can draw and play.",
+              "span": 10,
+              "start": 2,
+              "ar": "16 / 10"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "publications": [
+    {
+      "id": "sc26",
+      "when": "Nov 2026",
+      "kind": "Conference Poster",
+      "tags": ["quantum"],
+      "title": "A Hybrid Quantum-Classical Framework for Solving Computational Fluid Dynamics and Nuclear Physics Equations Using Quantum Singular Value Decomposition and Transformation",
+      "authors": "Bontrager, D., El-Araby, K., Chaudhary, M., Nobel, A., Sadhankar, P., Shrivas, S., Campbell, T., Spry, J., Mahmud, N., Lu, C., Gottiparthi, K., Meena, M., Karriem, Z., & El-Araby, E.",
+      "venue": "The International Conference for High Performance Computing, Networking, Storage, & Analysis (SC26)",
+      "location": "Chicago, Illinois, USA",
+      "badge": "Research Poster · Presenter",
+      "url": "https://sc26.conference-program.com/presentation/?id=rpost146&sess=sess313",
+      "linkLabel": "SC26 Program"
+    },
+    {
+      "id": "itc26",
+      "when": "Oct 2026",
+      "kind": "Conference Paper",
+      "tags": ["first-author", "ml"],
+      "title": "Multitask Graph Convolutional Network with Feature-Space Graph Induction & PPCA Denoising for CubeSat Telemetry Anomaly Detection",
+      "authors": "Sadhankar, P., Anand, R., Marujolla, V., Song, H., Arnado, X., & Rawal, N.",
+      "venue": "International Telemetering Conference (ITC 2026)",
+      "location": "Glendale, Arizona, USA",
+      "badge": "First Author · Presenter"
+    },
+    {
+      "id": "qce26",
+      "when": "Sep 2026",
+      "kind": "Workshop Paper",
+      "tags": ["quantum"],
+      "title": "Solving Partial Differential Equations using Quantum Singular Value Decomposition and Transformation",
+      "authors": "Bontrager, D., El-Araby, K., Chaudhary, M., Nobel, A., Sadhankar, P., Shrivas, S., Campbell, T., Spry, J., Mahmud, N., Lu, C., Gottiparthi, K., Meena, M., Karriem, Z., & El-Araby, E.",
+      "venue": "Workshops of the IEEE International Conference on Quantum Computing and Engineering (QCE26) — IEEE Quantum Week 2026",
+      "location": "Toronto, Ontario, Canada",
+      "badge": "Co-Author"
+    },
+    {
+      "id": "algorithms26",
+      "when": "Jul 2026",
+      "kind": "Journal Article",
+      "tags": ["quantum"],
+      "title": "A Quantum Algorithm for Multidimensional Partial Differential Equations with Practical Case Studies",
+      "authors": "Chaudhary, M., El-Araby, K., Bontrager, D., Nobel, A., Mohaghegh, S., Egan, K., Singh, M., Campbell, T., Spry, J., Aviles, L., Mahmud, N., Reddy, P., Sadhankar, P., Shrivas, S., & El-Araby, E.",
+      "venue": "Algorithms 2026, Special Issue on Software Frameworks and Workload Management on Quantum and HPC Ecosystems, 19(7), 556",
+      "location": "MDPI",
+      "badge": "Journal · Co-Author",
+      "url": "https://doi.org/10.3390/a19070556",
+      "linkLabel": "DOI: 10.3390/a19070556"
+    },
+    {
+      "id": "qcuf26",
+      "when": "Jul 2026",
+      "kind": "Conference Poster",
+      "tags": ["quantum", "award"],
+      "title": "Quantum Singular Value Decomposition and Transformation for Solving Multidimensional Partial Differential Equations in Computational Fluid Dynamics and Nuclear Physics",
+      "authors": "Bontrager, D., El-Araby, K., Chaudhary, M., Nobel, A., Sadhankar, P., Shrivas, S., Campbell, T., Spry, J., Mahmud, N., Lu, C., Gottiparthi, K., Meena, M., Karriem, Z., & El-Araby, E.",
+      "venue": "2026 Quantum Computing User Forum (QCUF 2026)",
+      "location": "Oak Ridge, Tennessee, USA",
+      "badge": "Best Poster Award"
+    }
+  ],
+  "record": [
+    {
+      "when": "Oct 2026 – Current",
+      "current": true,
+      "kind": "Research",
+      "role": "Undergraduate I2S Researcher",
+      "org": "System-Level Design Group — KU Institute for Information Sciences",
+      "advisor": "Advisor: Dr. Perry Alexander",
+      "points": [
+        "Leading design of formal attestation frameworks and system-level security protocols for a Ripple research project.",
+        "Investigating system architectures, formal protocol semantics, and automated verification tooling to bridge formal specifications with concrete implementations."
+      ]
+    },
+    {
+      "when": "Apr 2026 – Current",
+      "current": true,
+      "kind": "Research",
+      "role": "Undergraduate Researcher",
+      "org": "KUARQ Research Group",
+      "advisor": "Advisor: Dr. Esam El-Araby",
+      "points": [
+        "Developed, debugged, and maintained quantum circuit implementations for hybrid quantum-classical PDE solvers (QSVD/QSVT) applied to computational fluid dynamics and nuclear physics case studies.",
+        "Conducted end-to-end testing and benchmarking across noise-free simulators, NISQ emulators, and IBM Torino, demonstrating superior scalability and accuracy over VQA baselines and supporting 4 peer-reviewed publications and conference presentations (Algorithms, IEEE QCE26, QCUF26, and SC26)."
+      ]
+    },
+    {
+      "when": "Dec 2024 – Present",
+      "current": true,
+      "kind": "Leadership",
+      "role": "President & Software Team Lead",
+      "org": "KUbeSat (Lawrence, KS)",
+      "advisor": "President (May 2026 – Present) · Software Team Lead (Aug 2025 – Present) · Chief Codebase Engineer (Dec 2024 – Aug 2025)",
+      "points": [
+        "Led Critical Design Review; as President, managed vendor procurement and launch negotiations and applied for and received research grants from the International Telemetering Conference.",
+        "Led flight software design across a team of 10+ engineers, rebuilt the mission codebase, and organized the software team's sprint workflow."
+      ]
+    },
+    {
+      "when": "Nov 2025 – Oct 2026",
+      "current": false,
+      "kind": "Research",
+      "role": "Student Researcher",
+      "org": "ITC Research Group",
+      "advisor": "Advisor: Dr. Erik Perrins",
+      "points": [
+        "Led a 6-person interdisciplinary student team as first author, driving software implementation, pipeline architecture, and manuscript composition for an accepted paper at the 2026 International Telemetry Conference."
+      ]
+    },
+    {
+      "when": "Nov 2024 – Jul 2026",
+      "current": false,
+      "kind": "Research",
+      "role": "Student Researcher",
+      "org": "Programming Systems Group — KU I2S",
+      "advisor": "Advisor: Dr. Sankha Guria",
+      "points": [
+        "Engineered sketch functionality in the RbSyn program synthesizer enhancing automated code generation capabilities.",
+        "Formulated underlying mathematical frameworks and formal logic to govern programmatic synthesis behaviors."
+      ]
+    },
+    {
+      "when": "Sep 2024 – May 2025",
+      "current": false,
+      "kind": "Industry",
+      "role": "Android Intern",
+      "org": "Campus Roots",
+      "points": [
+        "Built the client-facing Android app using MVVM architecture to adhere to Android best practices.",
+        "Shipped about 2.5 features a week spanning UI work and backend API calls."
+      ]
+    },
+    {
+      "when": "Sep 2023 – Apr 2024",
+      "current": false,
+      "kind": "Leadership",
+      "role": "Lead Technician",
+      "org": "FRC Team 2410",
+      "points": [
+        "Led the programming subteam building robotics control software with WPILib in Java and LabVIEW.",
+        "Collaborated through git (40+ commits across 16 branches), working on-robot six days a week."
+      ]
+    },
+    {
+      "when": "Dec 2022 – May 2024",
+      "current": false,
+      "kind": "Leadership",
+      "role": "Founder, Computer Science Honor Society",
+      "org": "Blue Valley North High School",
+      "points": [
+        "Founded the chapter in 2022–23 and secured a state charter through the National Honor Society."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "when": "Jan 2026 – Current",
+      "current": true,
+      "title": "CosmicQ: Quantum-Secured Telemetry via Cosmic-Ray Entropy Harvesting",
+      "tags": ["Quantum", "IREC Payload", "OTP / QKD"],
+      "url": "https://github.com/phsadhankar/Qubit-Command-Center",
+      "points": [
+        "Architected an autonomous sounding-rocket payload (IREC) that harvests true physical quantum randomness from cosmic-ray/muon strikes in real time to drive an onboard One-Time Pad (OTP) encryption and telemetry downlink.",
+        "Designed validation protocols to evaluate hardware entropy quality under extreme flight loads (acceleration, EMI, etc.) using NIST SP 800-22 test suite while correlating particle flux with altitude against the Regener-Pfotzer curve.",
+        "Emulated satellite Quantum Key Distribution (QKD) workflows by establishing an end-to-end RF ground-station pipeline for live message decryption, backed by redundant onboard logging for post-flight security auditing."
+      ]
+    },
+    {
+      "when": "Aug 2026 – Current",
+      "current": true,
+      "title": "Q-Synth: An Automated Quantum Circuit Synthesizer for Unitaries and Boolean Functions",
+      "tags": ["Quantum", "Formal Synthesis", "QSD / KAK / ZYZ"],
+      "url": "https://github.com/phsadhankar/Q-Synth",
+      "points": [
+        "Designed and developed Q-Synth, an automated quantum circuit synthesis tool that translates n × n unitary matrices and Boolean functions into optimized gate sequences over a user-specified target gate set.",
+        "Implemented core decomposition algorithms including ZYZ Euler, KAK, and Quantum Shannon Decomposition (QSD) via cosine-sine decomposition to efficiently handle single-qubit and multi-qubit unitaries.",
+        "Integrated verification and optimization pipelines using Python, NumPy, SciPy, and PennyLane to validate synthesized circuits against custom phase-insensitive distance metrics and perform gate-count reductions."
+      ]
+    },
+    {
+      "when": "Aug 2026 – Current",
+      "current": true,
+      "title": "Say It to My Face: Investigating Psychological Bias in Post-Interaction HRI Surveys",
+      "tags": ["HRI", "NAO Robotics", "Experimental Study"],
+      "url": "https://github.com/phsadhankar/say-it-to-my-face",
+      "points": [
+        "Investigate whether a robot's physical presence during evaluations induces psychological bias on self-reported survey data.",
+        "Operationalized experimental conditions to compare participant feedback via Likert-scale & open-ended responses."
+      ]
+    },
+    {
+      "when": "Jan 2026 – May 2026",
+      "current": false,
+      "title": "A Minimal Syntax-Guided Synthesis Solver Using CEGIS for Linear Integer Arithmetic",
+      "tags": ["Formal Methods", "SyGuS", "Z3 / CEGIS"],
+      "url": "https://github.com/phsadhankar/SyGuS-Syn",
+      "points": [
+        "Designed and implemented a minimal Syntax-Guided Synthesis (SyGuS) solver for Linear Integer Arithmetic (LIA) from scratch, incorporating a Counterexample-Guided Inductive Synthesis (CEGIS) loop.",
+        "Integrated bottom-up program enumeration with SMT-based symbolic verification using the Z3 solver to automatically synthesize and validate integer programs from formal specifications.",
+        "Evaluated the system across 69 benchmarks spanning 22 function families (arithmetic, conditional, and range functions), analyzing the impact of grammar complexity and search-space explosion on solver scalability."
+      ]
+    }
+  ],
+  "schools": [
+    {
+      "when": "2024 – Expected May 2027",
+      "current": true,
+      "role": "Bachelor of Science with Honors in Computer Science",
+      "org": "University of Kansas · Lawrence, KS · GPA: 3.90 / 4.00",
+      "points": [
+        "Honors: University Scholar, Honors Scholar, 4× Dean's List / Honor Roll.",
+        "Awards: FFIT Certificate of Excellence, FAS Scholarship, HOA Recipient, 1st Place in ICPC State, 1st Place at IPC Hackathon.",
+        "Relevant Graduate-level Coursework: Quantum Algorithms, Software Modeling & Analysis, Program Synthesis."
+      ]
+    },
+    {
+      "when": "2020 – 2024",
+      "current": false,
+      "role": "High School Diploma",
+      "org": "Blue Valley North High School",
+      "points": [
+        "AP Scholar, National Honor Society, Honor Rolls, InnerView Honor Award, Founder of the Computer Science Honor Society.",
+        "DECA ICDC Finalist in Business Growth Plan; Golden Seal of Biliteracy in French."
+      ]
+    }
+  ],
+  "toolbox": [
+    {
+      "name": "Languages & Tools",
+      "items": ["Ruby", "Python", "R", "HTML", "CSS", "JavaScript", "TypeScript", "Java", "C", "C++", "C#", "Haskell", "Git", "Docker"]
+    },
+    {
+      "name": "Quantum Computing",
+      "items": ["CUDA-Q", "CUDA", "ROCm", "Qiskit", "PennyLane", "ZYZ", "KAK", "QSD", "NumPy/SciPy", "TensorFlow", "PyTorch", "SymPy"]
+    },
+    {
+      "name": "Formal Methods & Synthesis",
+      "items": ["Coq", "Lean", "Isabelle", "Z3 / SMT solving", "CEGIS", "Type- and effect-guided synthesis (RbSyn)"]
+    }
+  ],
+  "software": [
+    {
+      "name": "Q-Synth",
+      "text": "Automated quantum circuit synthesis tool translating n × n unitaries and Boolean functions into optimized gate sequences via ZYZ Euler, KAK, and Quantum Shannon Decomposition.",
+      "stack": "Python · PennyLane · SciPy",
+      "tags": ["quantum", "formal"],
+      "url": "https://github.com/phsadhankar/Q-Synth"
+    },
+    {
+      "name": "CosmicQ",
+      "text": "Autonomous sounding-rocket payload (IREC) harvesting cosmic-ray/muon strikes for real-time One-Time Pad telemetry encryption and emulated satellite QKD downlinks.",
+      "stack": "Python · Hardware",
+      "tags": ["quantum", "robotics"],
+      "url": "https://github.com/phsadhankar/Qubit-Command-Center"
+    },
+    {
+      "name": "Neural Molecular Dynamics",
+      "text": "Bridges static protein structure prediction and real-time physical simulation, aiming at the folding pathway and not only the final state.",
+      "stack": "Python",
+      "tags": ["physics", "ml"],
+      "url": "https://github.com/phsadhankar/Neural-Molecular-Dynamics"
+    },
+    {
+      "name": "SyGuS-Syn",
+      "text": "Minimal Syntax-Guided Synthesis solver for Linear Integer Arithmetic using bottom-up enumeration and a Z3-backed CEGIS loop, benchmarked across 69 specs.",
+      "stack": "Python · Z3",
+      "tags": ["formal"],
+      "url": "https://github.com/phsadhankar/SyGuS-Syn"
+    },
+    {
+      "name": "Say It to My Face",
+      "text": "HRI study and experimental pipeline investigating whether a NAO robot's physical presence induces psychological bias in post-interaction survey responses.",
+      "stack": "TeX · NAO",
+      "tags": ["research", "robotics"],
+      "url": "https://github.com/phsadhankar/say-it-to-my-face"
+    },
+    {
+      "name": "Sequence Visualizer",
+      "text": "Web tool for viewing DNA, RNA and protein alignments, with FASTA, Clustal, Phylip and SAM/BAM import.",
+      "stack": "JavaScript",
+      "tags": ["web"],
+      "url": "https://github.com/phsadhankar/Sequence-Visualizer"
+    },
+    {
+      "name": "Audio Clone",
+      "text": "Hindi voice cloning with Coqui XTTS v2. The setup script finds an NVIDIA, AMD or CPU backend and installs the matching PyTorch.",
+      "stack": "Python · PyTorch",
+      "tags": ["ml"],
+      "url": "https://github.com/phsadhankar/Audio-Clone"
+    },
+    {
+      "name": "ML Super App",
+      "text": "Streamlit app for data analysis and causal analysis: upload a dataset, preprocess it, explore it, run regression and classification.",
+      "stack": "Python · Streamlit",
+      "tags": ["ml", "web"],
+      "url": "https://github.com/phsadhankar/ML-Super-app"
+    },
+    {
+      "name": "Stock Trader",
+      "text": "LSTM stock prediction and a trading bot behind a web interface.",
+      "stack": "Python · LSTM",
+      "tags": ["ml"],
+      "url": "https://github.com/phsadhankar/Stock-Trader"
+    },
+    {
+      "name": "ProCraftersBot",
+      "text": "A handful of Minecraft bots: PvP, bodyguards and printers that build for you.",
+      "stack": "Node.js · Mineflayer",
+      "tags": ["games"],
+      "url": "https://github.com/ProCrafters-MC-Automation/ProCraftersBot"
+    },
+    {
+      "name": "Mr. J",
+      "text": "An LLM that automates repetitive Minecraft chores so the player can get on with the creative part.",
+      "stack": "Node.js · Gemini API",
+      "tags": ["ml", "games"],
+      "url": "https://devpost.com/software/mr-j-ikgsqr"
+    },
+    {
+      "name": "Crescendo",
+      "text": "Robot code for the 2024 FRC season, in Java.",
+      "stack": "Java · WPILib",
+      "tags": ["robotics"],
+      "url": "https://github.com/phsadhankar/Crescendo"
+    },
+    {
+      "name": "Writing APP",
+      "text": "Like an IDE, but for writing.",
+      "stack": "CSS",
+      "tags": ["web"],
+      "url": "https://github.com/phsadhankar/Writing-APP"
+    },
+    {
+      "name": "Git Games",
+      "text": "Live on GitHub Pages.",
+      "stack": "JavaScript",
+      "tags": ["web", "games"],
+      "url": "https://phsadhankar.github.io/Git-Games/",
+      "live": true
+    },
+    {
+      "name": "Clash Royale Deck Builder",
+      "text": "Build and compare decks. Live on GitHub Pages.",
+      "stack": "JavaScript",
+      "tags": ["web", "games"],
+      "url": "https://1procrafters.github.io/Clash-Royale-Deck-Builder/",
+      "live": true
+    }
+  ],
+  "filters": [
+    ["all", "All"],
+    ["physics", "Physics"],
+    ["quantum", "Quantum"],
+    ["formal", "Formal methods"],
+    ["ml", "ML"],
+    ["robotics", "Robotics"],
+    ["web", "Web"],
+    ["games", "Games"]
+  ],
+  "games": [
+    {
+      "slug": "quantum-ttt",
+      "classicalPoster": "classical-ttt",
+      "classicalTitle": "Tic-Tac-Toe",
+      "title": "Quantum Tic-Tac-Toe",
+      "classicalName": "3×3 Classical Grid",
+      "quantumName": "Goff Spooky & Collapse",
+      "classicalRef": "Standard 3×3",
+      "ref": "§2.1 · Goff [13] / Nagy [23]",
+      "classicalEq": "s_i ∈ {∅, X, O}  ·  Minimax Optimal Play",
+      "eq": "|X_k⟩ = (|i⟩ + |j⟩)/√2  ·  Cycle ⇒ Measure & Collapse",
+      "classicalNote": "Regular 3×3 Tic-Tac-Toe: alternate placing X and O against an optimal Minimax AI or in local 2-player mode.",
+      "note": "Allan Goff's entangled subscript moves, cycle-triggered collapse (opponent choice or Born 50/50), and 1.0/0.5 scoring.",
+      "span": 6,
+      "ar": "16 / 10"
+    },
+    {
+      "slug": "quantum-minesweeper",
+      "classicalPoster": "classical-minesweeper",
+      "classicalTitle": "Minesweeper",
+      "title": "Quantum Minesweeper",
+      "classicalName": "9×9 Minefield",
+      "quantumName": "EV & Entangled Ensemble",
+      "classicalRef": "Standard 9×9 · 10 Mines",
+      "ref": "§2.2 · Gordon [14]",
+      "classicalEq": "c_i = ∑_{j ∈ N(i)} m_j  ·  Flood Fill & Chording",
+      "eq": "|Ψ⟩ = ∑ α_k |B_k⟩  ·  Elitzur–Vaidman Interaction-Free Test",
+      "classicalNote": "Regular 9×9 Minesweeper with safe first click, automatic 0-flood fill, number chording, and right-click flags.",
+      "note": "Multi-world mine superposition featuring Born-sampled digs, non-detonating EV bomb probes, and Bell parity links.",
+      "span": 6,
+      "ar": "16 / 10",
+      "dy": 56
+    },
+    {
+      "slug": "quantum-cat-hounds",
+      "classicalPoster": "classical-cat-hounds",
+      "classicalTitle": "Fox & Hounds",
+      "title": "Schrödinger Cat & Hounds",
+      "classicalName": "8×8 Fox & Hounds",
+      "quantumName": "Wavepacket |ψ_cat⟩ Pursuit",
+      "classicalRef": "Traditional Asymmetric Hunt",
+      "ref": "§2 · Gordon [15]",
+      "classicalEq": "1 Fox (4 Diags) vs 4 Hounds (Forward Diags)",
+      "eq": "|ψ⟩ = ∑ α_{r,c} |r,c⟩  ·  Split |+i⟩ & Box Observation P = |α|²",
+      "classicalNote": "Regular Fox & Hounds on dark squares: weave past the 4 descending Hounds to reach Row 1, or command the Hounds to trap the Fox.",
+      "note": "Schrödinger's Cat splits across diagonals with complex interference and probabilistic Hound box measurements.",
+      "span": 6,
+      "ar": "16 / 10"
+    },
+    {
+      "slug": "quantum-go",
+      "classicalPoster": "classical-go",
+      "classicalTitle": "Go (9×9 Weiqi)",
+      "title": "Quantum Go",
+      "classicalName": "9×9 Weiqi",
+      "quantumName": "Ranchin Entangled Pairs",
+      "classicalRef": "Standard 9×9 Weiqi",
+      "ref": "§2 · Ranchin [26]",
+      "classicalEq": "1 Stone / Turn  ·  Liberties, Capture, Ko & 5.5 Komi",
+      "eq": "|p₁⟩ + |p₂⟩  ·  Contact ⇒ 3-Step Collapse Cascade",
+      "classicalNote": "Regular 9×9 Go with group liberties, capture removals, simple Ko rule prevention, pass/pass end, and area + 5.5 komi scoring.",
+      "note": "Ranchin's entangled-stone Go where suspended pairs collapse via the 3-step cascade upon contact.",
+      "span": 6,
+      "ar": "16 / 10",
+      "dy": 56
+    },
+    {
+      "slug": "quantum-chess",
+      "classicalPoster": "classical-chess",
+      "classicalTitle": "Chess",
+      "title": "Quantum Chess",
+      "classicalName": "Standard 8×8 FIDE",
+      "quantumName": "Cantwell 64-Qubit & Akl",
+      "classicalRef": "Standard 8×8 FIDE",
+      "ref": "§§3–11 · Cantwell & §2.4 · Akl",
+      "classicalEq": "8×8 Basis Board  ·  Castling, En Passant, Check & Mate",
+      "eq": "U_split = (I⊗iSwap)(√iSwap⊗I)  ·  U_merge = U_split†",
+      "classicalNote": "Regular 8×8 Chess with FIDE move legality, castling, en passant, queen promotion, check alerts, and checkmate.",
+      "note": "Christopher Cantwell's 64-qubit superposition, √iSwap Split/Merge interference, Bell/Interference labs, and Selim Akl type-superposition.",
+      "span": 10,
+      "start": 2,
+      "ar": "16 / 10"
+    }
+  ]
+}

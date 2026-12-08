@@ -16,50 +16,23 @@
         navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === activeHref));
     };
 
-    /* ---------- flatten all simulations & playable quantum games ---------- */
+    /* ---------- portfolio state populated from data/portfolio.json ---------- */
+
+    let DATA = null;
+    let DISCIPLINES = [];
+    let PUBLICATIONS = [];
+    let RECORD = [];
+    let PROJECTS = [];
+    let SCHOOLS = [];
+    let TOOLBOX = [];
+    let SOFTWARE = [];
+    let FILTERS = [];
+    let GAMES = [];
 
     const ALL = [];
     const LABS = [];
     const GAME_LIST = [];
-    let fig = 0;
     const letters = "ABCDEFGH";
-
-    DISCIPLINES.forEach((d) => {
-        d.totalSims = 0;
-        d.branches.forEach((b) => {
-            b.sims.forEach((s) => {
-                s.fig = ++fig;
-                s.section = d.id;
-                s.isGame = false;
-                d.totalSims++;
-                ALL.push(s);
-                LABS.push(s);
-            });
-        });
-    });
-
-    (window.GAMES || []).forEach((g, idx) => {
-        g.fig = idx + 1;
-        g.section = "games";
-        g.isGame = true;
-        ALL.push(g);
-        GAME_LIST.push(g);
-    });
-
-    /* ---------- build 4-pole singularity atlas ---------- */
-
-    const atlasGrid = $("#atlas-grid");
-    if (atlasGrid) {
-        atlasGrid.innerHTML = DISCIPLINES.map(
-            (d) => `
-      <a class="basin" href="#${d.id}" data-discipline="${d.id}" data-hot>
-        <span class="basin-meta"><span class="sym">${esc(d.roman)} · ${esc(d.sym)}</span><span>${String(d.totalSims).padStart(2, "0")} labs</span></span>
-        <h3>${esc(d.name)}</h3>
-        <p>${esc(d.tagline)}</p>
-        <span class="basin-go">Enter sheet →</span>
-      </a>`
-        ).join("");
-    }
 
     /* ---------- live plate previews ---------- */
 
@@ -125,7 +98,7 @@
         if (iframe) fit($(".frame", livePlate), iframe);
     });
 
-    /* ---------- render separated software archive, games arcade & research discipline sheets ---------- */
+    /* ---------- view switching & rendering ---------- */
 
     let activeSheetId = "";
     let arcadeFlipBusy = false;
@@ -180,6 +153,307 @@
         ).join("");
     }
 
+    function renderEntry(e) {
+        return `
+      <article class="entry${e.current ? " is-current" : ""}">
+        <div class="when">
+          <span>${esc(e.when)}</span>
+          ${e.kind ? `<span class="entry-kind">${esc(e.kind)}</span>` : ""}
+          ${e.current ? '<span class="current-pill">Current</span>' : ""}
+        </div>
+        <div>
+          <h4>${esc(e.role)}</h4>
+          <p class="org">${esc(e.org)}</p>
+          ${e.advisor ? `<p class="advisor">${esc(e.advisor)}</p>` : ""}
+          <ul>${e.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+        </div>
+      </article>`;
+    }
+
+    function renderProjectEntry(p) {
+        const tagHtml = (p.tags || []).map((t) => `<span class="tag-chip">${esc(t)}</span>`).join("");
+        return `
+      <article class="entry${p.current ? " is-current" : ""}">
+        <div class="when">
+          <span>${esc(p.when)}</span>
+          ${p.current ? '<span class="current-pill">Current</span>' : ""}
+        </div>
+        <div>
+          <h4>${
+              p.url
+                  ? `<a class="proj-title-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)} <span>↗</span></a>`
+                  : esc(p.title)
+          }</h4>
+          ${tagHtml ? `<div class="tag-row">${tagHtml}</div>` : ""}
+          <ul>${p.points.map((pt) => `<li>${esc(pt)}</li>`).join("")}</ul>
+        </div>
+      </article>`;
+    }
+
+    function highlightMe(authors) {
+        return esc(authors).replace(/Sadhankar, P\./g, '<mark class="me">Sadhankar, P.</mark>');
+    }
+
+    function renderCurrently() {
+        const body = $("#currently-body");
+        if (!body) return;
+
+        const activeSchool = SCHOOLS.find((s) => s.current);
+        const activeRoles = RECORD.filter((r) => r.current);
+        const activeProjects = PROJECTS.filter((p) => p.current);
+
+        const degreeHtml = activeSchool
+            ? `
+          <div class="current-degree">
+            <div class="current-deg-top">
+              <span class="current-pill">Active Degree</span>
+              <span class="when-inline">${esc(activeSchool.when)}</span>
+            </div>
+            <h3>${esc(activeSchool.role)}</h3>
+            <p class="org">${esc(activeSchool.org)}</p>
+            <ul class="compact-pts">${activeSchool.points.map((pt) => `<li>${esc(pt)}</li>`).join("")}</ul>
+          </div>`
+            : "";
+
+        const rolesHtml = activeRoles
+            .map(
+                (r) => `
+          <article class="current-card">
+            <div class="current-card-meta">
+              <span class="current-tag">${esc(r.kind || "Active")}</span>
+              <span>${esc(r.when)}</span>
+            </div>
+            <h4>${esc(r.role)}</h4>
+            <p class="org">${esc(r.org)}</p>
+            ${r.advisor ? `<p class="advisor">${esc(r.advisor)}</p>` : ""}
+            <p class="current-desc">${esc(r.points[0] || "")}</p>
+          </article>`
+            )
+            .join("");
+
+        const projectsHtml = activeProjects
+            .map(
+                (p) => `
+          <article class="current-card">
+            <div class="current-card-meta">
+              <span class="current-tag">Project</span>
+              <span>${esc(p.when)}</span>
+            </div>
+            <h4>${
+                p.url
+                    ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)} ↗</a>`
+                    : esc(p.title)
+            }</h4>
+            <div class="tag-row">${(p.tags || []).map((t) => `<span class="tag-chip">${esc(t)}</span>`).join("")}</div>
+            <p class="current-desc">${esc(p.points[0] || "")}</p>
+          </article>`
+            )
+            .join("");
+
+        body.innerHTML = `
+          ${degreeHtml}
+          <div class="current-section">
+            <div class="branch-head">
+              <span class="b-no">01</span>
+              <h3>Current Appointments &amp; Leadership</h3>
+              <span class="b-count">${activeRoles.length} active</span>
+            </div>
+            <div class="current-grid">${rolesHtml}</div>
+          </div>
+          <div class="current-section">
+            <div class="branch-head">
+              <span class="b-no">02</span>
+              <h3>Ongoing Research Projects</h3>
+              <span class="b-count">${activeProjects.length} active</span>
+            </div>
+            <div class="current-grid">${projectsHtml}</div>
+          </div>
+          <div class="current-cta-row">
+            <a class="cta-link" href="#record">Open Full Record, Completed Work &amp; Toolbox →</a>
+            <a class="cta-link cta-link--alt" href="#publications">Open ${PUBLICATIONS.length} Publications &amp; Posters →</a>
+          </div>
+        `;
+    }
+
+    function renderPublications() {
+        if (activeSheetId === "publications" && document.body.dataset.view === "publications") return;
+        stopLive();
+        activeSheetId = "publications";
+        document.body.dataset.view = "publications";
+        delete document.body.dataset.arcadeRealm;
+        setNav("#publications");
+
+        const profile = DATA.profile || {};
+        $("#sheet-name").textContent = "Publications";
+
+        const qCount = PUBLICATIONS.filter((p) => p.tags.includes("quantum")).length;
+        const mlCount = PUBLICATIONS.filter((p) => p.tags.includes("ml")).length;
+        const firstCount = PUBLICATIONS.filter((p) => p.tags.includes("first-author")).length;
+        const awardCount = PUBLICATIONS.filter((p) => p.tags.includes("award")).length;
+
+        $("#pub-rail").innerHTML = `
+          <span class="sec-no">CV · Pubs</span>
+          <h2>Publications</h2>
+          <p>Peer-reviewed journal articles, conference papers, and research posters across hybrid quantum-classical PDE solvers (QSVD/QSVT) and CubeSat telemetry ML.</p>
+          ${
+              profile.orcidUrl
+                  ? `<div class="orcid-box">
+                       <span>ORCID</span>
+                       <a href="${esc(profile.orcidUrl)}" target="_blank" rel="noopener">${esc(profile.orcid)} ↗</a>
+                     </div>`
+                  : ""
+          }
+          <div class="filters" id="pub-filters" role="group" aria-label="Filter publications">
+            <button type="button" data-f="all" aria-pressed="true">All (${PUBLICATIONS.length})</button>
+            <button type="button" data-f="quantum" aria-pressed="false">Quantum &amp; HPC (${qCount})</button>
+            <button type="button" data-f="ml" aria-pressed="false">CubeSat &amp; ML (${mlCount})</button>
+            <button type="button" data-f="first-author" aria-pressed="false">First Author (${firstCount})</button>
+            <button type="button" data-f="award" aria-pressed="false">Awards (${awardCount})</button>
+          </div>
+          <p class="more"><a href="#record">View full research record ↗</a></p>
+        `;
+
+        $("#pub-body").innerHTML = `
+          <div class="pub-list" id="pub-list">
+            ${PUBLICATIONS.map((pub, idx) => {
+                const isAward = pub.tags.includes("award");
+                const isFirst = pub.tags.includes("first-author");
+                const badgeClass = isAward ? "pub-badge pub-badge--award" : isFirst ? "pub-badge pub-badge--first" : "pub-badge";
+                return `
+              <article class="pub-item" data-tags="${esc(pub.tags.join(" "))}">
+                <div class="pub-num">${String(idx + 1).padStart(2, "0")}</div>
+                <div class="pub-main">
+                  <div class="pub-meta">
+                    <span class="pub-when">${esc(pub.when)}</span>
+                    <span class="pub-kind">${esc(pub.kind)}</span>
+                    ${pub.badge ? `<span class="${badgeClass}">${esc(pub.badge)}</span>` : ""}
+                  </div>
+                  <h3 class="pub-title">${
+                      pub.url
+                          ? `<a href="${esc(pub.url)}" target="_blank" rel="noopener">${esc(pub.title)} <span>↗</span></a>`
+                          : esc(pub.title)
+                  }</h3>
+                  <p class="pub-authors">${highlightMe(pub.authors)}</p>
+                  <p class="pub-venue"><em>${esc(pub.venue)}</em>${pub.location ? ` · ${esc(pub.location)}` : ""}</p>
+                  ${
+                      pub.url
+                          ? `<a class="pub-ext" href="${esc(pub.url)}" target="_blank" rel="noopener">${esc(pub.linkLabel || "View publication")} ↗</a>`
+                          : ""
+                  }
+                </div>
+              </article>`;
+            }).join("")}
+          </div>
+        `;
+
+        const pubFilters = $("#pub-filters");
+        const pubList = $("#pub-list");
+        pubFilters.addEventListener("click", (e) => {
+            const b = e.target.closest("button");
+            if (!b) return;
+            pubFilters.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+            const f = b.dataset.f;
+            pubList.querySelectorAll(".pub-item").forEach((item) => {
+                item.hidden = f !== "all" && !item.dataset.tags.split(" ").includes(f);
+            });
+        });
+
+        document.title = "Publications — Pruthviraj Sadhankar";
+        window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function renderRecord() {
+        if (activeSheetId === "record" && document.body.dataset.view === "record") return;
+        stopLive();
+        activeSheetId = "record";
+        document.body.dataset.view = "record";
+        delete document.body.dataset.arcadeRealm;
+        setNav("#record");
+
+        const profile = DATA.profile || {};
+        $("#sheet-name").textContent = "Record";
+
+        $("#rec-rail").innerHTML = `
+          <span class="sec-no">CV</span>
+          <h2>Record</h2>
+          <p>Research appointments, technical projects, KUbeSat leadership, honors education, and verified tooling.</p>
+          <div class="rec-jumps" role="navigation" aria-label="Record sections">
+            <button type="button" data-jump="rec-exp">Experience (${RECORD.length})</button>
+            <button type="button" data-jump="rec-proj">Projects (${PROJECTS.length})</button>
+            <button type="button" data-jump="rec-edu">Education (${SCHOOLS.length})</button>
+            <button type="button" data-jump="rec-skills">Toolbox (${TOOLBOX.length})</button>
+          </div>
+          ${
+              profile.orcidUrl
+                  ? `<div class="orcid-box">
+                       <span>ORCID</span>
+                       <a href="${esc(profile.orcidUrl)}" target="_blank" rel="noopener">${esc(profile.orcid)} ↗</a>
+                     </div>`
+                  : ""
+          }
+          <p class="more"><a href="#publications">Publications &amp; posters ↗</a></p>
+          <p class="more"><a href="#software">Software archive (${SOFTWARE.length} repos) ↗</a></p>
+        `;
+
+        $("#rec-body").innerHTML = `
+          <section id="rec-exp" class="rec-block">
+            <div class="branch-head">
+              <span class="b-no">01</span>
+              <h3>Research, Leadership &amp; Experience</h3>
+              <span class="b-count">${RECORD.length} roles</span>
+            </div>
+            <div class="entries">${RECORD.map(renderEntry).join("")}</div>
+          </section>
+
+          <section id="rec-proj" class="rec-block">
+            <div class="branch-head">
+              <span class="b-no">02</span>
+              <h3>Research Projects</h3>
+              <span class="b-count">${PROJECTS.length} projects</span>
+            </div>
+            <div class="entries">${PROJECTS.map(renderProjectEntry).join("")}</div>
+          </section>
+
+          <section id="rec-edu" class="rec-block">
+            <div class="branch-head">
+              <span class="b-no">03</span>
+              <h3>Education &amp; Honors</h3>
+              <span class="b-count">${SCHOOLS.length} institutions</span>
+            </div>
+            <div class="entries">${SCHOOLS.map(renderEntry).join("")}</div>
+          </section>
+
+          <section id="rec-skills" class="rec-block">
+            <div class="branch-head">
+              <span class="b-no">04</span>
+              <h3>Technical Skills (Toolbox)</h3>
+              <span class="b-count">${TOOLBOX.length} sets</span>
+            </div>
+            <div class="sets">
+              ${TOOLBOX.map(
+                  (t) => `
+                <div class="set">
+                  <span class="lhs">${esc(t.name)}</span> = <span class="brace">{</span>
+                  ${t.items.map((i) => `<span class="item">${esc(i)}</span>`).join(", ")}
+                  <span class="brace">}</span>
+                  <span class="card">|${esc(t.name)}| = ${t.items.length}</span>
+                </div>`
+              ).join("")}
+            </div>
+          </section>
+        `;
+
+        $("#rec-rail").addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-jump]");
+            if (!btn) return;
+            const target = document.getElementById(btn.dataset.jump);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        document.title = "Record — Pruthviraj Sadhankar";
+        window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
     function renderGames(force = false) {
         if (!force && activeSheetId === "games" && document.body.dataset.view === "games") return;
         stopLive();
@@ -191,7 +465,7 @@
         setNav("#games");
         syncArcadeRealmUI();
 
-        const games = window.GAMES || [];
+        const games = GAMES;
         $("#sheet-name").textContent = "Games";
         $("#games-rail").innerHTML = isQ
             ? `
@@ -296,7 +570,7 @@
         $("#soft-rail").innerHTML = `
           <span class="sec-no">Code</span>
           <h2>Software</h2>
-          <p>Engineering repositories, satellite flight code, ML pipelines, and standalone software projects.</p>
+          <p>Engineering repositories, quantum tooling, satellite flight code, ML pipelines, and standalone software projects.</p>
           <div class="filters" id="sub-filters" role="group" aria-label="Filter"></div>
           <p class="more"><a href="https://github.com/phsadhankar?tab=repositories" target="_blank" rel="noopener">All on GitHub ↗</a></p>
         `;
@@ -431,7 +705,7 @@
             setNav("#atlas");
             window.scrollTo({ top: 0, behavior: "instant" });
         } else if (scrollTarget) {
-            setNav("#" + scrollTarget);
+            setNav(scrollTarget === "currently" ? "#atlas" : "#" + scrollTarget);
             const el = document.getElementById(scrollTarget);
             if (el) el.scrollIntoView({ behavior: "smooth" });
         } else {
@@ -491,6 +765,7 @@
     }
 
     function route() {
+        if (!DATA) return;
         const h = location.hash;
         const simMatch = h.match(/^#\/([\w-]+)/);
         if (simMatch) {
@@ -500,6 +775,14 @@
         closeViewer();
 
         const secId = h.replace(/^#/, "");
+        if (secId === "publications") {
+            renderPublications();
+            return;
+        }
+        if (secId === "record") {
+            renderRecord();
+            return;
+        }
         if (secId === "software") {
             renderSoftware();
             return;
@@ -512,7 +795,7 @@
             renderDiscipline(secId);
             return;
         }
-        showHome(["atlas", "record", "contact", "top"].includes(secId) ? secId : "");
+        showHome(["atlas", "currently", "contact", "top"].includes(secId) ? secId : "");
     }
 
     function go(step) {
@@ -545,36 +828,6 @@
     });
     window.addEventListener("hashchange", route);
 
-    /* ---------- record + toolbox on index sheet ---------- */
-
-    const entries = (list) =>
-        list
-            .map(
-                (e) => `
-      <article class="entry">
-        <div class="when">${esc(e.when)}</div>
-        <div>
-          <h4>${esc(e.role)}</h4>
-          <p class="org">${esc(e.org)}</p>
-          <ul>${e.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
-        </div>
-      </article>`
-            )
-            .join("");
-
-    $("#experience").innerHTML = entries(RECORD);
-    $("#education").innerHTML = entries(SCHOOLS);
-
-    $("#sets").innerHTML = TOOLBOX.map(
-        (t) => `
-      <div class="set">
-        <span class="lhs">${esc(t.name)}</span> = <span class="brace">{</span>
-        ${t.items.map((i) => `<span class="item">${esc(i)}</span>`).join(", ")}
-        <span class="brace">}</span>
-        <span class="card">|${esc(t.name)}| = ${t.items.length}</span>
-      </div>`
-    ).join("");
-
     /* ---------- home nav highlight ---------- */
 
     const io = new IntersectionObserver(
@@ -582,12 +835,101 @@
             if (document.body.dataset.view !== "home") return;
             entries.forEach((en) => {
                 if (!en.isIntersecting) return;
-                setNav("#" + en.target.id);
+                const id = en.target.id;
+                if (id === "contact") setNav("#contact");
+                else if (id === "atlas" || id === "top" || id === "currently") setNav("#atlas");
             });
         },
         { rootMargin: "-40% 0px -55% 0px" }
     );
     document.querySelectorAll(".home-only, .end").forEach((s) => io.observe(s));
 
-    route();
+    /* ---------- async JSON bootstrap ---------- */
+
+    function hydrateProfile(profile) {
+        if (!profile) return;
+        const rolesEl = $("#hero-roles");
+        if (rolesEl && Array.isArray(profile.heroRoles)) {
+            rolesEl.innerHTML = profile.heroRoles.map((r) => esc(r)).join("<br />");
+        }
+        const givenEl = $("#hero-given");
+        if (givenEl && Array.isArray(profile.given)) {
+            givenEl.innerHTML = profile.given.map((g) => `<li>${esc(g)}</li>`).join("");
+        }
+        const ansEl = $("#hero-answer");
+        if (ansEl && profile.email) {
+            ansEl.textContent = profile.email;
+            ansEl.href = "mailto:" + profile.email;
+        }
+    }
+
+    async function init() {
+        try {
+            const res = await fetch("./data/portfolio.json");
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            DATA = await res.json();
+        } catch (err) {
+            console.error("Failed to load portfolio.json:", err);
+            const cur = $("#currently-body");
+            if (cur) {
+                cur.innerHTML = `<div class="games-empty"><p>Unable to load <code>data/portfolio.json</code> (${esc(err.message)}). Serve the portfolio over HTTP/HTTPS rather than opening as a raw <code>file://</code> URL.</p></div>`;
+            }
+            return;
+        }
+
+        DISCIPLINES = DATA.disciplines || [];
+        PUBLICATIONS = DATA.publications || [];
+        RECORD = DATA.record || [];
+        PROJECTS = DATA.projects || [];
+        SCHOOLS = DATA.schools || [];
+        TOOLBOX = DATA.toolbox || [];
+        SOFTWARE = DATA.software || [];
+        FILTERS = DATA.filters || [];
+        GAMES = DATA.games || [];
+
+        let fig = 0;
+        DISCIPLINES.forEach((d) => {
+            d.totalSims = 0;
+            d.branches.forEach((b) => {
+                b.sims.forEach((s) => {
+                    s.fig = ++fig;
+                    s.section = d.id;
+                    s.isGame = false;
+                    d.totalSims++;
+                    ALL.push(s);
+                    LABS.push(s);
+                });
+            });
+        });
+
+        GAMES.forEach((g, idx) => {
+            g.fig = idx + 1;
+            g.section = "games";
+            g.isGame = true;
+            ALL.push(g);
+            GAME_LIST.push(g);
+        });
+
+        hydrateProfile(DATA.profile);
+
+        const atlasGrid = $("#atlas-grid");
+        if (atlasGrid) {
+            atlasGrid.innerHTML = DISCIPLINES.map(
+                (d) => `
+          <a class="basin" href="#${d.id}" data-discipline="${d.id}" data-hot>
+            <span class="basin-meta"><span class="sym">${esc(d.roman)} · ${esc(d.sym)}</span><span>${String(d.totalSims).padStart(2, "0")} labs</span></span>
+            <h3>${esc(d.name)}</h3>
+            <p>${esc(d.tagline)}</p>
+            <span class="basin-go">Enter sheet →</span>
+          </a>`
+            ).join("");
+        }
+
+        renderCurrently();
+        window.dispatchEvent(new CustomEvent("portfolio:ready"));
+        if (typeof window.initAtlasBasins === "function") window.initAtlasBasins();
+        route();
+    }
+
+    init();
 })();

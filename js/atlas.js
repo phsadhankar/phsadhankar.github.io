@@ -17,17 +17,20 @@
     let weights = [0.25, 0.25, 0.25, 0.25];
     let targetWeights = [0.25, 0.25, 0.25, 0.25];
 
-    const basins = [...stage.querySelectorAll(".basin")];
+    let basins = [];
 
     function syncBasins() {
+        basins = [...stage.querySelectorAll(".basin")];
         const order = ["math", "physics", "quantum", "formal"];
         basins.forEach((el, idx) => {
+            if (el.dataset.atlasBound) return;
+            el.dataset.atlasBound = "1";
             el.addEventListener("pointerenter", () => setActive(idx));
             el.addEventListener("focus", () => setActive(idx));
             el.addEventListener("pointerleave", () => setActive(-1));
             el.addEventListener("blur", () => setActive(-1));
             el.dataset.idx = idx;
-            el.dataset.id = order[idx];
+            el.dataset.id = el.dataset.discipline || order[idx];
         });
     }
 
@@ -434,6 +437,8 @@
         setActive(-1);
     });
 
+    window.addEventListener("portfolio:ready", syncBasins);
+    window.initAtlasBasins = syncBasins;
     syncBasins();
     resize();
     window.addEventListener("resize", resize);
