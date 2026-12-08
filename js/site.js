@@ -444,7 +444,7 @@
             s = replaceTexCmd1(s, /\\placeholder/g, (a) => hold(`<em class="doc-placeholder">[${esc(formatInline(a, held)).replace(/@@IL(\d+)@@/g, (_, idx) => held[Number(idx)])}]</em>`));
             s = replaceTexCmd1(s, /\\textbf/g, (a) => hold(`<strong>${esc(formatInline(a, held)).replace(/@@IL(\d+)@@/g, (_, idx) => held[Number(idx)])}</strong>`));
             s = replaceTexCmd1(s, /\\(?:textit|emph)/g, (a) => hold(`<em>${esc(formatInline(a, held)).replace(/@@IL(\d+)@@/g, (_, idx) => held[Number(idx)])}</em>`));
-            s = replaceTexCmd1(s, /\\texttt/g, (a) => hold(`<code>${esc(a)}</code>`));
+            s = replaceTexCmd1(s, /\\texttt/g, (a) => hold(`<code>${esc(a.replace(/\\([%s = replaceTexCmd1(s, /\\texttt/g, (a) => hold(`<code>${esc(a)}</code>`));_#])/g, "$1"))}</code>`));
             s = replaceTexCmd1(s, /\\text/g, (a) => esc(a));
 
             s = s.replace(/``/g, "“").replace(/''/g, "”").replace(/---/g, "—").replace(/--/g, "–");
@@ -557,6 +557,9 @@
                 visual = `<div class="doc-tex-flow">${nodes.map((n) => `<span class="doc-tex-flow-node">${n}</span>`).join('<span class="doc-tex-flow-arr">→</span>')}</div>`;
             } else if (inner.includes("\\begin{quantikz}")) {
                 visual = '<div class="doc-tex-circuit"><code>q₀: ─●─[H]─●─[H]─●─  ⟹  ─●─⊕─●─<br />q₁: ─⊕─[H]─⊕─[H]─⊕─     ─⊕─●─⊕─</code></div>';
+            } else {
+                const blkM = inner.match(/@@BLK(\d+)@@/);
+                if (blkM) visual = blockTokens[Number(blkM[1])];
             }
             return holdBlock(`<figure class="doc-tex-figure" id="fig-${figNo}">${visual}${cap ? `<figcaption>Figure ${figNo}: ${cap}</figcaption>` : ""}</figure>`);
         });
@@ -718,21 +721,26 @@
     }
 
     async function fetchTexArticle(texMeta) {
-        const key = "tex:" + texMeta.rawUrl;
+        const key = "tex:" + (texMeta.rawUrl || texMeta.path);
         if (docCache.has(key)) return docCache.get(key);
         if (docInFlight.has(key)) return docInFlight.get(key);
 
         const promise = (async () => {
-            const [texRes, bibText] = await Promise.all([
-                fetch(texMeta.rawUrl),
-                texMeta.bibRawUrl
-                    ? fetch(texMeta.bibRawUrl)
-                          .then((r) => (r.ok ? r.text() : ""))
-                          .catch(() => "")
-                    : Promise.resolve(""),
-            ]);
-            if (!texRes.ok) throw new Error(`HTTP ${texRes.status}`);
-            const tex = await texRes.text();
+            let tex = texMeta.inlineTex || "";
+            let bibText = "";
+            if (!tex) {
+                const [texRes, bibRes] = await Promise.all([
+                    fetch(texMeta.rawUrl),
+                    texMeta.bibRawUrl
+                        ? fetch(texMeta.bibRawUrl)
+                              .then((r) => (r.ok ? r.text() : ""))
+                              .catch(() => "")
+                        : Promise.resolve(""),
+                ]);
+                if (!texRes.ok) throw new Error(`HTTP ${texRes.status}`);
+                tex = await texRes.text();
+                bibText = bibRes;
+            }
             const parsed = renderTexToHtml(tex, {
                 bibText,
                 assetBaseUrl: texMeta.assetBaseUrl || "",
@@ -786,7 +794,7 @@
               <div class="doc-access-box">
                 <div class="doc-access-head">Access Paper</div>
                 ${pdfMeta ? '<button type="button" class="doc-access-primary" id="doc-abs-open-pdf">Open PDF Form →</button>' : ""}
-                <a href="${esc(meta.repoFileUrl || p.url)}" target="_blank" rel="noopener">View TeX Source on GitHub ↗</a>
+                ${meta.rawUrl ? `<a href="${esc(meta.repoFileUrl || p.url)}" target="_blank" rel="noopener">View TeX Source on GitHub ↗</a>` : ""}
                 ${pdfMeta ? `<a href="${esc(pdfMeta.repoFileUrl)}" target="_blank" rel="noopener">View PDF on GitHub ↗</a>` : ""}
                 ${pdfMeta ? `<a href="${esc(pdfMeta.rawUrl)}" target="_blank" rel="noopener" download>Download Raw PDF ↗</a>` : ""}
                 <a href="${esc(p.url)}" target="_blank" rel="noopener">Project Repository ↗</a>
@@ -889,8 +897,9 @@
         docBadge.textContent = activeMeta.category || (doc.pdf ? "PDF" : "TeX");
         docTitleEl.textContent = activeMeta.paperTitle || p.title;
         docGithubLink.href = activeMeta.repoFileUrl || p.url;
-        docDownloadLink.href = activeMeta.rawUrl;
-        docDownloadLink.textContent = normalizedMode === "pdf" ? "Raw PDF ↗" : "Raw TeX ↗";
+        const dlMeta = normalizedMode === "pdf" || !activeMeta.rawUrl ? (doc.pdf || activeMeta) : activeMeta;
+        docDownloadLink.href = dlMeta.rawUrl || dlMeta.repoFileUrl || p.url;
+        docDownloadLink.textContent = dlMeta === doc.pdf ? "Raw PDF ↗" : "Raw TeX ↗";
         syncDocTabs(normalizedMode, doc);
 
         document.body.classList.add("locked");

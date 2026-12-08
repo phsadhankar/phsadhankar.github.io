@@ -2320,6 +2320,7 @@ button.pub-ext {
   padding: 9px 12px;
   border: 1px solid var(--rule);
   font: 500 11px/1.4 var(--mono);
+  overflow-wrap: anywhere;
 }
 
 .doc-access-meta span {
@@ -2651,6 +2652,8 @@ button.pub-ext {
   padding: 8px 10px;
   border-bottom: 1px solid var(--rule);
   text-align: left;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .doc-tex-table th {
